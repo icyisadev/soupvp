@@ -1,0 +1,28 @@
+enabled: true
+title: "&b&lSoupPvP"
+# Max 15 lines, about 26 visible characters each.
+# %player_kills% %killstreak% %best_killstreak% %deaths% %formatted_tokens% %level% %bounty% %online% %max_online% %player_name%
+# %combattag% and %spawn% lines are hidden while their timer isn't running.
+lines:
+  - ""
+  - "&7&m--------------------"
+  - ""
+  - "&fKills: &b%player_kills%"
+  - "&fKillstreak: &b%killstreak%"
+  - "&fDeaths: &b%deaths%"
+  - "&fCredits: &b%formatted_tokens%"
+  - "%combattag%"
+  - "%spawn%"
+  - ""
+  - "&bpvptown.com"
+  - "&7&m--------------------"
+formats:
+  combattag: "&fCombat Timer: &c%time%"
+  spawn: "&fSpawn: &a%time%"
+
+nametags:
+  # Names in the colour of the Flare rank
+  enabled: true
+  # Live health under the name: 20 = 10 hearts
+  hearts: true
+  heart-symbol: "&c❤"

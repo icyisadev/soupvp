@@ -1,0 +1,158 @@
+# ============================================================
+#  Soup - soup practice                          Author: Icy
+#  /soup reload applies changes (database needs a restart)
+# ============================================================
+
+database:
+  # SQLITE = plugins/Soup/soup.db, nothing to set up.   MYSQL = the details below.
+  type: SQLITE
+  autosave-seconds: 60
+  mysql:
+    host: localhost
+    port: 3306
+    database: soup
+    username: root
+    password: ""
+    use-ssl: false
+    table-prefix: "soup_"
+
+combat:
+  # Combat Timer length. Hitting or being hit restarts it.
+  seconds: 15
+  # Commands (without the /) that still work in combat
+  allowed-commands: []
+  # true = logging out in combat counts as a death
+  kill-on-logout: false
+
+soup:
+  # Health per soup (2 = 1 heart)
+  heal: 7
+  # Dead players drop their leftover soups (never their kit)
+  drop-on-death: true
+
+disable-hunger: true
+kits-never-break: true
+
+credits:
+  starting: 0
+  per-kill: 10
+
+bounty:
+  minimum: 1
+
+spawn:
+  # /spawn countdown
+  delay-seconds: 5
+  teleport-on-join: true
+  # Jumping down out of spawn doesn't hurt
+  no-fall-damage-when-leaving: true
+
+# Players who left spawn can't walk back in, they use /spawn.
+spawn-border:
+  enabled: true
+  # true = only closed (and only shown) while in combat, like Mage
+  only-in-combat: false
+  update-ticks: 4
+  # Red stained glass for everyone not on Lunar Client
+  glass:
+    radius: 7
+    height: 4
+
+lunar:
+  border:
+    enabled: true
+    color: "#FF5555"
+    # Same as Mage: move the border if it is a block off
+    min-offset: 0
+    max-offset: 0
+  nametags:
+    enabled: true
+    # Bottom line first. Placeholders: %rank_color% %player_name% %health%
+    lines:
+      - "%rank_color%%player_name%"
+
+refill:
+  sign:
+    # Write this on a sign ...
+    create: "[Refill]"
+    # ... and it turns into this
+    lines:
+      - ""
+      - "&a&l-- REFILL --"
+      - "&fSoups"
+      - ""
+  title: "&aSoup Refill"
+  rows: 4
+  # Starts when the menu is closed
+  cooldown-seconds: 45
+
+chat:
+  enabled: true
+  # Also available: %rank_prefix%
+  format: "%level% %player_name%&f: <chatcolor><message>"
+
+levels:
+  # Level 1 + one level for every 5 kills
+  kills-per-level: 5
+  max: 1001
+  format: "%level%✫"
+  colors:
+    1-10: "&7"
+    11-25: "&e"
+    26-50: "&b"
+    51-75: "&a"
+    76-100: "&5"
+    101-250: "&c"
+    251-500: "&4"
+    501-1001: "&6"
+
+claims:
+  names:
+    spawn: "&aSpawn"
+    warzone: "&cWarzone"
+    none: "&2Wilderness"
+  wand:
+    material: GOLD_HOE
+    name: "&aClaiming Wand"
+    lore:
+      - "&7Left click: &fposition 1"
+      - "&7Right click: &fposition 2"
+      - "&7Then &f/claim spawn &7or &f/claim warzone"
+      - "&7Sneak + right click air: &fclear"
+
+# Hotbar in spawn. Slots are 0-8.
+spawn-items:
+  kit-selector:
+    slot: 0
+    material: ENCHANTED_BOOK
+    name: "&aKit Selector"
+    lore: []
+    menu-title: "&8Kit Selector"
+  previous-kit:
+    slot: 1
+    material: WATCH
+    name: "&ePrevious Kit"
+    lore: []
+  perks:
+    slot: 2
+    material: CHEST
+    name: "&aPerks"
+    lore: []
+    menu-title: "&8Perks"
+  profile:
+    slot: 4
+    name: "&bYour Profile"
+    lore: []
+
+# "Your Profile": the floating panel (1.8 clients; 1.7 clients get a menu)
+profile:
+  panel: true
+  title: "PLAYER"
+  title-accent: "STATS"
+  # Walking this many blocks away closes it
+  close-distance: 8
+  # Map colours are limited, the nearest one is used
+  colors:
+    header: "#284351"
+    accent: "#5CDBD5"
+    hover: "#357D86"

@@ -1,0 +1,71 @@
+# Items: TYPE[:data] [amount] [enchant:level ...] [name:&bText to the end]
+# Effects: TYPE level.   permission: "" = everyone.
+# Easiest way to make one: put it on and use /soup kit create <name> (this removes the comments here).
+default-kit: pvp
+
+kits:
+  pvp:
+    name: "PvP"
+    icon: DIAMOND_SWORD
+    lore: ["&7Iron armor and a sharp sword."]
+    permission: ""
+    armor:
+      helmet: "IRON_HELMET"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "IRON_LEGGINGS"
+      boots: "IRON_BOOTS"
+    items: ["DIAMOND_SWORD sharpness:1"]
+    effects: []
+    fill-soup: true
+  tank:
+    name: "Tank"
+    icon: DIAMOND_CHESTPLATE
+    lore: ["&7Hard to kill, slow to run."]
+    permission: ""
+    armor:
+      helmet: "IRON_HELMET protection:1"
+      chestplate: "DIAMOND_CHESTPLATE"
+      leggings: "IRON_LEGGINGS protection:1"
+      boots: "DIAMOND_BOOTS"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SLOW 1"]
+    fill-soup: true
+  archer:
+    name: "Archer"
+    icon: BOW
+    lore: ["&7Keep your distance."]
+    permission: ""
+    armor:
+      helmet: "CHAINMAIL_HELMET protection:1"
+      chestplate: "CHAINMAIL_CHESTPLATE protection:1"
+      leggings: "CHAINMAIL_LEGGINGS protection:1"
+      boots: "CHAINMAIL_BOOTS protection:1"
+    items: ["IRON_SWORD sharpness:1", "BOW power:2 infinity:1", "ARROW 1"]
+    effects: []
+    fill-soup: true
+  ninja:
+    name: "Ninja"
+    icon: FEATHER
+    lore: ["&7Fast, but fragile."]
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:2"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "LEATHER_LEGGINGS protection:2"
+      boots: "IRON_BOOTS feather_falling:4"
+    items: ["DIAMOND_SWORD sharpness:1"]
+    effects: ["SPEED 2"]
+    fill-soup: true
+  pyro:
+    name: "Pyro"
+    icon: BLAZE_POWDER
+    lore: ["&7Sets people on fire."]
+    permission: ""
+    armor:
+      helmet: "GOLD_HELMET protection:2"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "IRON_LEGGINGS"
+      boots: "GOLD_BOOTS protection:2"
+    items: ["IRON_SWORD sharpness:1 fire_aspect:1"]
+    effects: ["FIRE_RESISTANCE 1"]
+    fill-soup: true

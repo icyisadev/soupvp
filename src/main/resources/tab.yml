@@ -1,0 +1,9 @@
+enabled: true
+# Same placeholders as scoreboard.yml
+header:
+  - "&4&lPvPTown"
+  - "&7SoupPvP"
+  - ""
+footer:
+  - ""
+  - "&fThere are &b%online% &fplayers on &b&lSoupPvP"

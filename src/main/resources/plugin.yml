@@ -1,0 +1,51 @@
+name: Soup
+version: '1.0.0'
+main: com.icy.soup.Soup
+author: Icy
+description: soup practice
+depend: [Bolt]
+softdepend: [Flare, Apollo-Bukkit, ViaVersion, ProtocolSupport]
+
+commands:
+  spawn:
+    description: Teleport to spawn
+    usage: /spawn
+  setspawn:
+    description: Set the spawn where you stand
+    usage: /setspawn
+  bounty:
+    description: See bounties, or put one on a player
+    usage: /bounty [add <player> <amount>]
+    aliases: [bounties]
+  claim:
+    description: Claim land for Spawn or Warzone
+    usage: /claim <wand|spawn|warzone|remove|list>
+  soup:
+    description: Soup admin
+    usage: /soup <reload|kit|credits>
+
+permissions:
+  soup.*:
+    description: Every Soup permission
+    default: op
+    children:
+      soup.admin: true
+      soup.setspawn: true
+      soup.claim: true
+      soup.claim.bypass: true
+      soup.refill.create: true
+  soup.admin:
+    description: /soup
+    default: op
+  soup.setspawn:
+    description: /setspawn
+    default: op
+  soup.claim:
+    description: /claim and the claiming wand
+    default: op
+  soup.claim.bypass:
+    description: Build in Spawn and Warzone while in creative mode
+    default: op
+  soup.refill.create:
+    description: Make [Refill] signs
+    default: op

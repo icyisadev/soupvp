@@ -1,0 +1,47 @@
+# Bought once with credits, then switched on and off in the Perks menu (27 slots).
+# value: what each perk does is in its lore. Set enabled: false to hide one.
+max-active: 2
+
+perks:
+  vampire:
+    slot: 10
+    icon: REDSTONE
+    name: "&cVampire"
+    lore: ["&7Killing someone heals you", "&7for &f%value% &7health."]
+    price: 500
+    value: 8
+  rush:
+    slot: 11
+    icon: SUGAR
+    name: "&bRush"
+    lore: ["&7Speed II for &f%value% &7seconds", "&7after a kill."]
+    price: 500
+    value: 8
+  rage:
+    slot: 12
+    icon: BLAZE_POWDER
+    name: "&6Rage"
+    lore: ["&7Strength I for &f%value% &7seconds", "&7after a kill."]
+    price: 1000
+    value: 4
+  scavenger:
+    slot: 14
+    icon: MUSHROOM_SOUP
+    name: "&aScavenger"
+    lore: ["&7Get &f%value% &7soups after a kill."]
+    price: 750
+    value: 6
+  featherweight:
+    slot: 15
+    icon: FEATHER
+    name: "&fFeatherweight"
+    lore: ["&7Take &f%value%% &7less fall damage."]
+    price: 300
+    value: 75
+  greed:
+    slot: 16
+    icon: GOLD_INGOT
+    name: "&eGreed"
+    lore: ["&7Earn &f%value%% &7more credits per kill."]
+    price: 1000
+    value: 50

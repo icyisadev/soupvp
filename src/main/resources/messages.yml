@@ -1,0 +1,68 @@
+# Leave a message empty ("") to turn it off.
+No-Permission: "&cNo permission."
+Refill: "&8&l[&a&lRefill&8&l] &fYou must wait &a<cooldown> &fto refill again."
+Combat: "&8&l[&c&lCOMBAT&8&l] &cYou cannot do any commands while in combat."
+Spawn: "&8&l[&b&lSPAWN&8&l] &fYou're now at &bspawn."
+Bounty: "&8&l[&6&lBOUNTY&8&l] &6%player% &fgot a bounty of &6%amount%"
+Moved: "&cYou've moved."
+
+# Kits
+Kit-Equipped: "&aEquipped kit: %kit%"
+Kit-Selected: "&aSelected kit: %kit%"
+No-Previous-Kit: "&cYou don't have a previous kit."
+
+# Spawn
+Spawn-Set: "&aSpawn set."
+Spawn-Warmup: "&8&l[&b&lSPAWN&8&l] &fTeleporting in &b%time%&f, don't move."
+Spawn-Not-Set: "&cSpawn has not been set."
+Spawn-Cancelled-Combat: "&cTeleport cancelled, you're in combat."
+Spawn-Closed: "&cUse /spawn to go back to spawn."
+Setup-Needed: "&eSoup needs a spawn: use &f/setspawn&e, then &f/claim wand &eand &f/claim spawn&e."
+
+# Bounties
+Bounty-Usage: "&cUsage: /bounty add <player> <amount>"
+Bounty-Self: "&cYou can't put a bounty on yourself."
+Bounty-Minimum: "&cThe lowest bounty is %amount%."
+Bounty-Claimed: "&8&l[&6&lBOUNTY&8&l] &6%killer% &fclaimed the &6%amount% &fbounty on &6%player%"
+Invalid-Amount: "&cThat's not a valid amount."
+Not-Enough-Credits: "&cYou don't have enough credits."
+Player-Not-Found: "&c%player% has never joined."
+
+# Fighting
+Kill: "&fYou killed &b%player% &8(&b+%credits% credits&8)"
+Level-Up: "&fYou're now level %level%"
+
+# Perks
+Perk-Bought: "&aBought %perk% &afor %price% credits."
+Perk-Enabled: "&aEnabled %perk%"
+Perk-Disabled: "&cDisabled %perk%"
+Perk-Limit: "&cYou can only have %max% perks on. Turn one off first."
+
+# Your Profile
+Profile-Opened: "&b» &7Click a tab to open it. Click the X to close."
+Profile-Stand-Still: "&c× &7Stand still on the ground to open this."
+Profile-No-Space: "&c× &7There isn't enough space in front of you."
+
+# Claims
+Cannot-Build: "&cYou can't build in %claim%&c."
+Claim-Usage: "&cUsage: /claim <wand|spawn|warzone|remove|list>"
+Claim-Wand: "&aClick two corners, then use &f/claim spawn &aor &f/claim warzone&a."
+Claim-Position: "&aPosition %position% set: &f%location%"
+Claim-Selected: "&aSelected &f%width% x %length%&a."
+Claim-Cleared: "&cSelection cleared."
+Claim-No-Selection: "&cSelect two corners with /claim wand first."
+Claim-Created: "&aClaimed %claim%&a."
+Claim-Removed: "&cRemoved the %claim% &cclaim you're standing in."
+Claim-None-Here: "&cThere is no claim here."
+Claim-List-Empty: "&cThere are no claims."
+
+# Admin
+Soup-Usage: "&cUsage: /soup reload | kit create <name> | kit delete <name> | credits <give|take|set> <player> <amount>"
+Reloaded: "&aSoup reloaded."
+Kit-Created: "&aSaved your inventory as kit %kit%."
+Kit-Deleted: "&cDeleted kit %kit%."
+Kit-Not-Found: "&cThere is no kit called %kit%."
+Kit-Bad-Name: "&cKit names can only use letters, numbers, - and _."
+Credits-Changed: "&a%player% now has %credits% credits."
+Players-Only: "&cOnly players can do that."
+Data-Error: "&cYour stats could not be loaded, please join again."
