@@ -87,6 +87,7 @@ public final class BoardManager implements Listener {
                 long left = plugin.combat().left(player);
                 if (left > 0) out.add(CC.t(line.replace("%combattag%", y.getString("formats.combattag", "").replace("%time%", CC.clock(left)))));
             } else if (line.contains("%primary%") || line.contains("%secondary%")) {
+                if (plugin.lunar().showsCooldowns(player)) continue; // on their screen already
                 String which = line.contains("%primary%") ? "primary" : "secondary";
                 long left = plugin.abilities().left(player, which.equals("primary") ? 0 : 1);
                 if (left > 0) out.add(CC.t(line.replace("%" + which + "%", y.getString("formats." + which, "").replace("%time%", CC.clock(left)))));

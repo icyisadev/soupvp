@@ -67,6 +67,13 @@ lunar:
     # Same as Mage: move the border if it is a block off
     min-offset: 0
     max-offset: 0
+  # Timers in Lunar's Cooldowns mod. Everyone else sees ability cooldowns on the scoreboard instead.
+  cooldowns:
+    enabled: true
+    abilities: true
+    refill: true
+    combat: true
+    spawn: true
   nametags:
     enabled: true
     # Bottom line first. Placeholders: %rank_color% %player_name% %health%

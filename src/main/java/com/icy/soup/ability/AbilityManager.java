@@ -4,6 +4,7 @@ import com.icy.soup.Soup;
 import com.icy.soup.ability.Ability.Type;
 import com.icy.soup.hook.BoltHook;
 import com.icy.soup.kit.Kit;
+import com.icy.soup.lunar.Timer;
 import com.icy.soup.spawn.SpawnManager;
 import com.icy.soup.util.CC;
 import com.icy.soup.util.Items;
@@ -124,6 +125,17 @@ public final class AbilityManager implements Listener {
         if (f == null) return 0;
         for (Ability a : f.kit.abilities) if (!a.type.isPassive() && index-- == 0) return left(player, a.type);
         return 0;
+    }
+
+    /** The running cooldowns of the kit they are wearing, for Lunar Client. */
+    public List<Timer> timers(Player player) {
+        List<Timer> out = new ArrayList<>();
+        Fighter f = fighters.get(player.getUniqueId());
+        if (f != null) for (Ability a : f.kit.abilities) {
+            long left = left(player, a.type);
+            if (left > 0) out.add(new Timer("soup-" + a.type.name().toLowerCase().replace('_', '-'), left, a.icon));
+        }
+        return out;
     }
 
     private long left(Player player, Type type) {

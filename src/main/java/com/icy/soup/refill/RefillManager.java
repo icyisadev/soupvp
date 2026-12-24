@@ -46,6 +46,11 @@ public final class RefillManager implements Listener {
         this.plugin = plugin;
     }
 
+    /** Milliseconds until they can refill again. */
+    public long left(Player player) {
+        return Math.max(0, cooldowns.getOrDefault(player.getUniqueId(), 0L) - System.currentTimeMillis());
+    }
+
     private boolean isTag(String line) {
         return line != null && CC.strip(line).trim().equalsIgnoreCase(plugin.config().getString("refill.sign.create", "[Refill]"));
     }
@@ -103,7 +108,7 @@ public final class RefillManager implements Listener {
         event.setCancelled(true);
         Player player = event.getPlayer();
         if (BoltHook.isFrozen(player)) return;
-        long left = cooldowns.getOrDefault(player.getUniqueId(), 0L) - System.currentTimeMillis();
+        long left = left(player);
         if (left > 0) {
             plugin.send(player, "Refill", "<cooldown>", CC.words(left));
             return;

@@ -1,5 +1,6 @@
 package com.icy.soup.ability;
 
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 
@@ -37,6 +38,8 @@ public final class Ability {
     public final String text;
     /** Null for sneak abilities and passives. */
     public final ItemStack item;
+    /** Stands for it in Lunar's Cooldowns mod. */
+    public final ItemStack icon;
     public final long cooldown;
     private final ConfigurationSection settings;
 
@@ -45,6 +48,7 @@ public final class Ability {
         this.name = name;
         this.text = text;
         this.item = item;
+        this.icon = item != null ? item : new ItemStack(type == Type.STOMP_SLAM ? Material.IRON_BOOTS : Material.BLAZE_POWDER);
         this.cooldown = cooldown;
         this.settings = settings;
     }

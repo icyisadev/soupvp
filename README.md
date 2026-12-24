@@ -3,7 +3,7 @@
 SoupPvP core for PvPTown. Java 21+, 1.7 - 1.8 (built for a 1.8.8 server that also lets 1.7 clients in).
 
 - **Needs:** Bolt
-- **Uses if installed:** Flare (rank / chat colours, rank info), Apollo-Bukkit (Lunar border and nametags)
+- **Uses if installed:** Flare (rank / chat colours, rank info), Apollo-Bukkit (Lunar border, cooldown timers and nametags)
 
 ## Build
 

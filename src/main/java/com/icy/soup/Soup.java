@@ -71,6 +71,7 @@ public final class Soup extends JavaPlugin {
     private PerkManager perks;
     private AbilityManager abilities;
     private CombatManager combat;
+    private RefillManager refill;
     private BountyManager bounties;
     private BoardManager boards;
     private TabManager tab;
@@ -100,6 +101,7 @@ public final class Soup extends JavaPlugin {
         perks = new PerkManager(this);
         abilities = new AbilityManager(this);
         combat = new CombatManager(this);
+        refill = new RefillManager(this);
         bounties = new BountyManager(this);
         boards = new BoardManager(this);
         tab = new TabManager(this);
@@ -110,7 +112,7 @@ public final class Soup extends JavaPlugin {
         bounties.load();
 
         for (Listener l : new Listener[]{data, spawn, perks, abilities, combat, boards, tab, profiles, border, factionMap, factionEditor, new ClaimListener(this),
-                new RefillManager(this), new ChatListener(this), new MenuListener(this)}) {
+                refill, new ChatListener(this), new MenuListener(this)}) {
             Bukkit.getPluginManager().registerEvents(l, this);
         }
         data.start();
@@ -313,6 +315,10 @@ public final class Soup extends JavaPlugin {
 
     public CombatManager combat() {
         return combat;
+    }
+
+    public RefillManager refill() {
+        return refill;
     }
 
     public BountyManager bounties() {
