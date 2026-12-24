@@ -1,13 +1,140 @@
-# Items: TYPE[:data] [amount] [enchant:level ...] [name:&bText to the end]
-# Effects: TYPE level.   permission: "" = everyone.
+# Items: TYPE[:data] [amount] [enchant:level ...] [color:#RRGGBB for leather] [name:&bText to the end]
+# Effects: TYPE level.   permission: "" = everyone.   price: credits to unlock it, 0 = free.
 # Easiest way to make one: put it on and use /soup kit create <name> (this removes the comments here).
-default-kit: pvp
+#
+# Abilities: cooldown is in seconds. The first one with a cooldown is the "Primary Ability" on the scoreboard, the
+# next one the "Secondary Ability". Each ability works in any kit; leave out item for the ones that aren't held.
+#   held:     water-gun silverfish-swarm echo-teleportation stim-beacon ice-dome fishing-rod smoke updraft
+#             kangaroo-boost backstab web-shooter stomp-launch flame-dust lightning-bolt grappler enderpearl switcheroo
+#   sneaking: dash stomp-slam
+#   always:   thorns water-weakness double-credits range stomp text (text only shows its text)
+file-version: 2
+default-kit: default
+
+rarities:
+  Common: "&7"
+  Uncommon: "&a"
+  Rare: "&9"
+  Ultimate: "&b"
+  Legendary: "&6"
+  Mythical: "&5"
 
 kits:
-  pvp:
-    name: "PvP"
-    icon: DIAMOND_SWORD
-    lore: ["&7Iron armor and a sharp sword."]
+  avatar:
+    name: "Avatar"
+    icon: "INK_SACK:12"
+    rarity: Legendary
+    price: 0
+    permission: ""
+    armor:
+      helmet: "CHAINMAIL_HELMET"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "CHAINMAIL_LEGGINGS"
+      boots: "IRON_BOOTS"
+    items: ["DIAMOND_SWORD"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      water-gun:
+        name: "&bWater Gun"
+        text: "Slow enemies down with a pool of water"
+        item: "INK_SACK:12"
+        cooldown: 20
+        seconds: 4
+        slow-seconds: 3
+      dash:
+        name: "&6SNEAK"
+        text: "Dash forwards whilst setting enemies on fire"
+        cooldown: 20
+        power: 1.6
+        fire-seconds: 4
+  barbarian:
+    name: "Barbarian"
+    icon: "INK_SACK:6"
+    rarity: Legendary
+    price: 0
+    permission: ""
+    armor:
+      helmet: ""
+      chestplate: ""
+      leggings: ""
+      boots: ""
+    items: ["STONE_SWORD sharpness:2"]
+    effects: ["DAMAGE_RESISTANCE 3"]
+    fill-soup: true
+    abilities:
+      silverfish-swarm:
+        name: "&9Silverfish Swarm"
+        text: "Spawns a swarm of silverfish but you will receive slowness"
+        item: "INK_SACK:0"
+        cooldown: 30
+        amount: 5
+        seconds: 15
+        slow-seconds: 5
+  batman:
+    name: "Batman"
+    icon: "REDSTONE_TORCH_ON"
+    rarity: Ultimate
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3 color:#1B1B1B"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "CHAINMAIL_LEGGINGS"
+      boots: "LEATHER_BOOTS protection:3 color:#1B1B1B"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      echo-teleportation:
+        name: "&8Echo Teleportation"
+        text: "Teleports to location whilst giving enemies confusion"
+        item: "REDSTONE_TORCH_ON"
+        cooldown: 20
+        range: 25
+        seconds: 6
+  cactus:
+    name: "Cactus"
+    icon: "CACTUS"
+    rarity: Mythical
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3 color:#2E7D32"
+      chestplate: "LEATHER_CHESTPLATE protection:3 color:#2E7D32"
+      leggings: "LEATHER_LEGGINGS protection:3 color:#2E7D32"
+      boots: "LEATHER_BOOTS protection:3 color:#2E7D32"
+    items: ["DIAMOND_SWORD sharpness:1"]
+    effects: ["SPEED 1", "DAMAGE_RESISTANCE 1"]
+    fill-soup: true
+    abilities:
+      thorns:
+        name: "&aAbility"
+        text: "Deal 0.25x dealt damage back to damager"
+        multiplier: 0.25
+  chemist:
+    name: "Chemist"
+    icon: "POTION:16428"
+    rarity: Legendary
+    price: 0
+    permission: ""
+    armor:
+      helmet: "IRON_HELMET"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "GOLD_LEGGINGS"
+      boots: "IRON_BOOTS"
+    items: ["IRON_SWORD sharpness:1", "POTION:16428 2", "POTION:16388 2"]
+    effects: ["SPEED 2"]
+    fill-soup: true
+    abilities:
+      text:
+        name: "&aAbility"
+        text: "Receive debuffs to poison and harm enemies"
+  default:
+    name: "Default"
+    icon: "DIAMOND_SWORD"
+    rarity: Common
+    price: 0
     permission: ""
     armor:
       helmet: "IRON_HELMET"
@@ -15,8 +142,362 @@ kits:
       leggings: "IRON_LEGGINGS"
       boots: "IRON_BOOTS"
     items: ["DIAMOND_SWORD sharpness:1"]
-    effects: []
+    effects: ["SPEED 1"]
     fill-soup: true
+  enhancer:
+    name: "Enhancer"
+    icon: "BREWING_STAND_ITEM"
+    rarity: Rare
+    price: 0
+    permission: ""
+    armor:
+      helmet: ""
+      chestplate: "LEATHER_CHESTPLATE protection:3 color:#5E2CA5"
+      leggings: "LEATHER_LEGGINGS protection:3 color:#5E2CA5"
+      boots: "GOLD_BOOTS protection:3"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      stim-beacon:
+        name: "&dStim Beacon"
+        text: "Place onto the floor to receive increased power"
+        item: "BREWING_STAND_ITEM"
+        cooldown: 20
+        seconds: 10
+  eskimo:
+    name: "Eskimo"
+    icon: "PACKED_ICE"
+    rarity: Ultimate
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3 color:#B8E3F5"
+      chestplate: "LEATHER_CHESTPLATE protection:3 color:#B8E3F5"
+      leggings: "LEATHER_LEGGINGS protection:3 color:#B8E3F5"
+      boots: "LEATHER_BOOTS protection:3 color:#B8E3F5"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 1", "DAMAGE_RESISTANCE 1"]
+    fill-soup: true
+    abilities:
+      ice-dome:
+        name: "&dIce Dome"
+        text: "Spawn an ice dome and receive 5s of strength 2"
+        item: "PACKED_ICE"
+        cooldown: 30
+        radius: 5
+        dome-seconds: 8
+        strength-seconds: 5
+  fireman:
+    name: "Fireman"
+    icon: "LAVA_BUCKET"
+    rarity: Uncommon
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3 color:#B3122A"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "LEATHER_LEGGINGS protection:3 color:#B3122A"
+      boots: "LEATHER_BOOTS protection:3 color:#B3122A"
+    items: ["DIAMOND_SWORD sharpness:1"]
+    effects: ["SPEED 1", "FIRE_RESISTANCE 1"]
+    fill-soup: true
+    abilities:
+      water-weakness:
+        name: "&aAbility"
+        text: "Immune to fire damage, however gets poisoned in contact with water"
+  fisherman:
+    name: "Fisherman"
+    icon: "RAW_FISH"
+    rarity: Uncommon
+    price: 0
+    permission: ""
+    armor:
+      helmet: "GOLD_HELMET"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "IRON_LEGGINGS"
+      boots: "GOLD_BOOTS"
+    items: ["DIAMOND_SWORD"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      fishing-rod:
+        name: "&aFishing Rod"
+        text: "Hook players to your location"
+        item: "FISHING_ROD"
+        cooldown: 20
+        power: 0.22
+  jett:
+    name: "Jett"
+    icon: "NETHER_STAR"
+    rarity: Ultimate
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3 color:#1414DC"
+      chestplate: "LEATHER_CHESTPLATE protection:3 color:#1414DC"
+      leggings: "LEATHER_LEGGINGS protection:3 color:#1414DC"
+      boots: "LEATHER_BOOTS protection:3 color:#1414DC"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 2"]
+    fill-soup: true
+    abilities:
+      smoke:
+        name: "&bSmoke"
+        text: "Smoke off a location and give players around that slowness, confusion and blindness"
+        item: "NETHER_STAR"
+        cooldown: 30
+        radius: 4
+        seconds: 5
+      updraft:
+        name: "&aUpdraft"
+        text: "Upwards current of air"
+        item: "FEATHER"
+        cooldown: 15
+        power: 1.1
+  kangaroo:
+    name: "Kangaroo"
+    icon: "FIREWORK"
+    rarity: Rare
+    price: 0
+    permission: ""
+    armor:
+      helmet: "IRON_HELMET"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "GOLD_LEGGINGS"
+      boots: "IRON_BOOTS"
+    items: ["DIAMOND_SWORD"]
+    effects: ["SPEED 2"]
+    fill-soup: true
+    abilities:
+      kangaroo-boost:
+        name: "&cKangaroo Boost"
+        text: "Get boosted forwards in the air"
+        item: "FIREWORK"
+        cooldown: 15
+        power: 1.3
+  pro:
+    name: "Pro"
+    icon: "DIAMOND"
+    rarity: Common
+    price: 0
+    permission: ""
+    armor:
+      helmet: "IRON_HELMET"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "IRON_LEGGINGS"
+      boots: "IRON_BOOTS"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      double-credits:
+        name: "&6Double Credits"
+        text: "Guaranteed double credits for every kill"
+  rogue:
+    name: "Rogue"
+    icon: "GOLD_SWORD"
+    rarity: Ultimate
+    price: 0
+    permission: ""
+    armor:
+      helmet: "CHAINMAIL_HELMET"
+      chestplate: "CHAINMAIL_CHESTPLATE"
+      leggings: "CHAINMAIL_LEGGINGS"
+      boots: "CHAINMAIL_BOOTS"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 2", "DAMAGE_RESISTANCE 1"]
+    fill-soup: true
+    abilities:
+      backstab:
+        name: "&6Backstab Dagger"
+        text: "Deal 4 hearts of damage when stabbing people from the back"
+        item: "GOLD_SWORD"
+        cooldown: 15
+        hearts: 4
+  spiderman:
+    name: "Spiderman"
+    icon: "WEB"
+    rarity: Ultimate
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3 color:#B3122A"
+      chestplate: "LEATHER_CHESTPLATE protection:3 color:#1414DC"
+      leggings: "LEATHER_LEGGINGS protection:3 color:#B3122A"
+      boots: "LEATHER_BOOTS protection:3 color:#1414DC"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 2", "DAMAGE_RESISTANCE 1"]
+    fill-soup: true
+    abilities:
+      web-shooter:
+        name: "&dWeb Shooter"
+        text: "Shoots out sticky cobweb"
+        item: "WEB"
+        cooldown: 20
+        seconds: 5
+  stomper:
+    name: "Stomper"
+    icon: "ANVIL"
+    rarity: Rare
+    price: 0
+    permission: ""
+    armor:
+      helmet: "GOLD_HELMET"
+      chestplate: "GOLD_CHESTPLATE"
+      leggings: "LEATHER_LEGGINGS protection:3"
+      boots: "IRON_BOOTS"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      stomp:
+        name: "&aAbility"
+        text: "Deal damage around players when landing onto the ground"
+        radius: 4
+        multiplier: 1
+        max-damage: 12
+      stomp-launch:
+        name: "&dLaunch"
+        text: "Jump high into the air"
+        item: "ANVIL"
+        cooldown: 30
+        power: 1.5
+      stomp-slam:
+        name: "&6SNEAK"
+        text: "Shift downwards faster"
+        cooldown: 20
+        power: 2.5
+  archer:
+    name: "Archer"
+    icon: "BOW"
+    rarity: Uncommon
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3"
+      chestplate: "LEATHER_CHESTPLATE protection:3"
+      leggings: "LEATHER_LEGGINGS protection:3"
+      boots: "LEATHER_BOOTS protection:3"
+    items: ["IRON_SWORD sharpness:1", "BOW infinity:1", "ARROW 64"]
+    effects: ["SPEED 2"]
+    fill-soup: true
+    abilities:
+      range:
+        name: "&aAbility"
+        text: "Deal damage based on shooting distance. The further, the more damage dealt!"
+        hearts: 1.5
+        hearts-per-10-blocks: 1
+        max-hearts: 8
+  torch:
+    name: "Torch"
+    icon: "BLAZE_POWDER"
+    rarity: Rare
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3 color:#E8641B"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "IRON_LEGGINGS"
+      boots: "LEATHER_BOOTS protection:3 color:#E8641B"
+    items: ["DIAMOND_SWORD sharpness:1"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      flame-dust:
+        name: "&cFlame Dust"
+        text: "Sets nearby players on fire"
+        item: "BLAZE_POWDER"
+        cooldown: 20
+        radius: 6
+        seconds: 6
+        resistance-seconds: 5
+  zeus:
+    name: "Zeus"
+    icon: "GLOWSTONE_DUST"
+    rarity: Rare
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3 color:#F2D600"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "IRON_LEGGINGS"
+      boots: "LEATHER_BOOTS protection:3 color:#F2D600"
+    items: ["DIAMOND_SWORD"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      lightning-bolt:
+        name: "&6Lightning Bolt"
+        text: "Summon lightning onto an area"
+        item: "GLOWSTONE_DUST"
+        cooldown: 20
+        range: 30
+        radius: 3
+        damage: 8
+  grappler:
+    name: "Grappler"
+    icon: "FISHING_ROD"
+    rarity: Uncommon
+    price: 0
+    permission: ""
+    armor:
+      helmet: "IRON_HELMET"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "GOLD_LEGGINGS"
+      boots: "IRON_BOOTS"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 2"]
+    fill-soup: true
+    abilities:
+      grappler:
+        name: "&aGrappler"
+        text: "Boost yourself to a hooked location"
+        item: "FISHING_ROD"
+        cooldown: 10
+        power: 0.24
+  palioxis:
+    name: "Palioxis"
+    icon: "ENDER_PEARL"
+    rarity: Rare
+    price: 0
+    permission: ""
+    armor:
+      helmet: "IRON_HELMET"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "CHAINMAIL_LEGGINGS"
+      boots: "IRON_BOOTS"
+    items: ["DIAMOND_SWORD sharpness:1"]
+    effects: ["SPEED 2"]
+    fill-soup: true
+    abilities:
+      enderpearl:
+        name: "&5Enderpearl"
+        text: "Throw it to teleport to that location"
+        item: "ENDER_PEARL 2"
+        cooldown: 20
+  switcheroo:
+    name: "Switcheroo"
+    icon: "SNOW_BALL"
+    rarity: Rare
+    price: 0
+    permission: ""
+    armor:
+      helmet: "IRON_HELMET"
+      chestplate: "DIAMOND_CHESTPLATE"
+      leggings: "CHAINMAIL_LEGGINGS"
+      boots: "CHAINMAIL_BOOTS"
+    items: ["DIAMOND_SWORD sharpness:1"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      switcheroo:
+        name: "&9Switcheroo"
+        text: "Swap location with the targeted player"
+        item: "SNOW_BALL 3"
+        cooldown: 10
+
+  # ---- without an ability ----
   tank:
     name: "Tank"
     icon: DIAMOND_CHESTPLATE
@@ -29,19 +510,6 @@ kits:
       boots: "DIAMOND_BOOTS"
     items: ["IRON_SWORD sharpness:1"]
     effects: ["SLOW 1"]
-    fill-soup: true
-  archer:
-    name: "Archer"
-    icon: BOW
-    lore: ["&7Keep your distance."]
-    permission: ""
-    armor:
-      helmet: "CHAINMAIL_HELMET protection:1"
-      chestplate: "CHAINMAIL_CHESTPLATE protection:1"
-      leggings: "CHAINMAIL_LEGGINGS protection:1"
-      boots: "CHAINMAIL_BOOTS protection:1"
-    items: ["IRON_SWORD sharpness:1", "BOW power:2 infinity:1", "ARROW 1"]
-    effects: []
     fill-soup: true
   ninja:
     name: "Ninja"

@@ -3,25 +3,32 @@ package com.icy.soup.perk;
 import com.icy.soup.Soup;
 import com.icy.soup.data.PlayerData;
 import com.icy.soup.menu.Menu;
+import com.icy.soup.spawn.SpawnManager;
 import com.icy.soup.util.CC;
 import com.icy.soup.util.ConfigFile;
 import com.icy.soup.util.Items;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /** perks.yml: bought once with credits, then turned on and off in the Perks menu. */
 public final class PerkManager implements Listener {
+
+    private static final String[] NEW = {"sore-loser", "stunt-devil", "elemental-switch", "regeneration", "relinquish",
+            "automatic-soup", "killstreak-saver"};
+    private static final Random RANDOM = new Random();
 
     private final Soup plugin;
     private final ConfigFile file;
@@ -29,6 +36,13 @@ public final class PerkManager implements Listener {
     public PerkManager(Soup plugin) {
         this.plugin = plugin;
         this.file = new ConfigFile(plugin, "perks.yml");
+        file.upgrade(2, y -> {
+            for (String id : NEW) if (!y.isSet("perks." + id)) file.copyDefault("perks." + id);
+        });
+    }
+
+    public void start() {
+        Bukkit.getScheduler().runTaskTimer(plugin, this::tickWater, 10L, 10L);
     }
 
     public void load() {
@@ -45,7 +59,7 @@ public final class PerkManager implements Listener {
     }
 
     public void openMenu(Player player) {
-        Menu menu = new Menu(plugin.config().getString("spawn-items.perks.menu-title", "&8Perks"), 27);
+        Menu menu = new Menu(plugin.config().getString("spawn-items.perks.menu-title", "&8Perks"), 36);
         fill(menu, player);
         menu.open(player);
     }
@@ -72,7 +86,7 @@ public final class PerkManager implements Listener {
             ItemStack icon = Items.of(type == null ? Material.PAPER : type, 0, c.getString("name", id), lore);
             if (active) Items.glow(icon);
             int slot = c.getInt("slot", -1);
-            if (slot < 0 || slot >= 27) continue;
+            if (slot < 0 || slot >= 36) continue;
             menu.set(slot, icon, e -> {
                 click(player, id, c);
                 fill(menu, player);
@@ -120,10 +134,13 @@ public final class PerkManager implements Listener {
             killer.setHealth(Math.min(killer.getMaxHealth(), killer.getHealth() + perk("vampire").getDouble("value", 8)));
         }
         if (has(killer, "rush")) {
-            killer.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, perk("rush").getInt("value", 8) * 20, 1), true);
+            plugin.abilities().effect(killer, PotionEffectType.SPEED, perk("rush").getInt("value", 8) * 20, 1);
         }
         if (has(killer, "rage")) {
-            killer.addPotionEffect(new PotionEffect(PotionEffectType.INCREASE_DAMAGE, perk("rage").getInt("value", 4) * 20, 0), true);
+            plugin.abilities().effect(killer, PotionEffectType.INCREASE_DAMAGE, perk("rage").getInt("value", 4) * 20, 0);
+        }
+        if (has(killer, "regeneration")) {
+            plugin.abilities().effect(killer, PotionEffectType.REGENERATION, perk("regeneration").getInt("value", 5) * 20, 1);
         }
         if (has(killer, "scavenger")) {
             // full bowls first, then empty slots
@@ -139,10 +156,77 @@ public final class PerkManager implements Listener {
         }
     }
 
+    /** Sore Loser: a random message in chat, sent like the player typed it so mutes still count. */
+    public void onKilledBy(Player victim, Player killer) {
+        if (!has(victim, "sore-loser")) return;
+        List<String> messages = perk("sore-loser").getStringList("messages");
+        if (messages.isEmpty()) return;
+        String message = messages.get(RANDOM.nextInt(messages.size())).replace("%killer%", killer.getName());
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (victim.isOnline() && !message.startsWith("/")) victim.chat(message);
+        });
+    }
+
+    /** Killstreak Saver: used up by keeping the streak. */
+    public boolean saveStreak(Player victim) {
+        PlayerData data = plugin.data().get(victim);
+        if (data.killstreak <= 0 || !has(victim, "killstreak-saver")) return false;
+        data.activePerks.remove("killstreak-saver");
+        data.ownedPerks.remove("killstreak-saver");
+        plugin.send(victim, "Killstreak-Saved", "%killstreak%", CC.number(data.killstreak));
+        return true;
+    }
+
+    private boolean fighting(Player player) {
+        return plugin.spawn().state(player) == SpawnManager.State.FIGHT && !plugin.spawn().isExempt(player);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onHit(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Player) || !(event.getEntity() instanceof Player)) return;
+        Player player = (Player) event.getDamager();
+        if (!has(player, "relinquish") || RANDOM.nextDouble() * 100 >= perk("relinquish").getDouble("value", 20)) return;
+        int slot = player.getInventory().first(Material.BOWL);
+        if (slot < 0) return;
+        ItemStack bowls = player.getInventory().getItem(slot);
+        if (bowls.getAmount() > 1) bowls.setAmount(bowls.getAmount() - 1);
+        player.getInventory().setItem(slot, bowls.getAmount() > 1 ? bowls : null);
+    }
+
+    /** Elemental Switch: lava is harmless ... */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onLava(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Player)) return;
+        Player player = (Player) event.getEntity();
+        boolean lava = event.getCause() == EntityDamageEvent.DamageCause.LAVA;
+        if (!lava && (event.getCause() != EntityDamageEvent.DamageCause.FIRE_TICK || !isIn(player, Material.LAVA, Material.STATIONARY_LAVA))) return;
+        if (!fighting(player) || !has(player, "elemental-switch")) return;
+        event.setCancelled(true);
+        player.setFireTicks(0);
+    }
+
+    /** ... and water burns. */
+    private void tickWater() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (fighting(player) && isIn(player, Material.WATER, Material.STATIONARY_WATER) && has(player, "elemental-switch")
+                    && !plugin.claims().isSpawn(player.getLocation())) {
+                player.damage(perk("elemental-switch").getDouble("value", 4));
+            }
+        }
+    }
+
+    private static boolean isIn(Player player, Material a, Material b) {
+        Material feet = player.getLocation().getBlock().getType();
+        return feet == a || feet == b;
+    }
+
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onFall(EntityDamageEvent event) {
-        if (event.getCause() == EntityDamageEvent.DamageCause.FALL && event.getEntity() instanceof Player
-                && has((Player) event.getEntity(), "featherweight")) {
+        if (event.getCause() != EntityDamageEvent.DamageCause.FALL || !(event.getEntity() instanceof Player)) return;
+        Player player = (Player) event.getEntity();
+        if (has(player, "stunt-devil") && RANDOM.nextDouble() * 100 < perk("stunt-devil").getDouble("value", 50)) {
+            event.setCancelled(true);
+        } else if (has(player, "featherweight")) {
             event.setDamage(event.getDamage() * (1 - Math.min(100, perk("featherweight").getDouble("value", 75)) / 100.0));
         }
     }

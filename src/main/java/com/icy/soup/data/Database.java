@@ -32,7 +32,7 @@ import java.util.logging.Level;
 public final class Database {
 
     private static final String COLUMNS = "uuid,name,kills,deaths,killstreak,best_streak,credits,kit,previous_kit,"
-            + "owned_perks,active_perks,first_login,last_login,playtime";
+            + "owned_perks,active_perks,first_login,last_login,playtime,owned_kits";
 
     private final Soup plugin;
     private final boolean mysql;
@@ -70,9 +70,15 @@ public final class Database {
                             + "name VARCHAR(16) NOT NULL, kills INT NOT NULL, deaths INT NOT NULL, killstreak INT NOT NULL, "
                             + "best_streak INT NOT NULL, credits BIGINT NOT NULL, kit VARCHAR(64) NOT NULL, "
                             + "previous_kit VARCHAR(64) NOT NULL, owned_perks TEXT NOT NULL, active_perks TEXT NOT NULL, "
-                            + "first_login BIGINT NOT NULL, last_login BIGINT NOT NULL, playtime BIGINT NOT NULL)" + text);
+                            + "first_login BIGINT NOT NULL, last_login BIGINT NOT NULL, playtime BIGINT NOT NULL, owned_kits TEXT)" + text);
                     s.executeUpdate("CREATE TABLE IF NOT EXISTS " + prefix + "bounties (uuid VARCHAR(36) NOT NULL PRIMARY KEY, "
                             + "name VARCHAR(16) NOT NULL, amount BIGINT NOT NULL)" + text);
+                    // tables made before kits could be bought
+                    try (ResultSet rs = s.executeQuery("SELECT owned_kits FROM " + prefix + "players LIMIT 1")) {
+                        rs.next();
+                    } catch (SQLException missing) {
+                        s.executeUpdate("ALTER TABLE " + prefix + "players ADD COLUMN owned_kits TEXT");
+                    }
                 }
                 return null;
             }).get(20, TimeUnit.SECONDS);
@@ -158,6 +164,7 @@ public final class Database {
                 d.previousKit = rs.getString("previous_kit");
                 split(rs.getString("owned_perks"), d.ownedPerks);
                 split(rs.getString("active_perks"), d.activePerks);
+                split(rs.getString("owned_kits"), d.ownedKits);
                 d.firstLogin = rs.getLong("first_login");
                 d.lastLogin = rs.getLong("last_login");
                 d.playtime = rs.getLong("playtime");
@@ -177,7 +184,7 @@ public final class Database {
             c.setAutoCommit(false);
             // REPLACE works on both MySQL and the old SQLite that ships with 1.8
             try (PreparedStatement ps = c.prepareStatement("REPLACE INTO " + prefix + "players (" + COLUMNS
-                    + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+                    + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
                 for (PlayerData d : copies) {
                     ps.setString(1, d.uuid.toString());
                     ps.setString(2, d.name);
@@ -193,6 +200,7 @@ public final class Database {
                     ps.setLong(12, d.firstLogin);
                     ps.setLong(13, d.lastLogin);
                     ps.setLong(14, d.playtime);
+                    ps.setString(15, String.join(",", d.ownedKits));
                     ps.executeUpdate();
                 }
                 c.commit();

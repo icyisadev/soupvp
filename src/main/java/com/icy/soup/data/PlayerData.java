@@ -17,6 +17,7 @@ public final class PlayerData {
     /** Selected kit and the one selected before it (ids from kits.yml, "" = none). */
     public String kit = "";
     public String previousKit = "";
+    public final Set<String> ownedKits = new LinkedHashSet<>();
     public final Set<String> ownedPerks = new LinkedHashSet<>();
     public final Set<String> activePerks = new LinkedHashSet<>();
     public long firstLogin;
@@ -46,6 +47,7 @@ public final class PlayerData {
         c.credits = credits;
         c.kit = kit;
         c.previousKit = previousKit;
+        c.ownedKits.addAll(ownedKits);
         c.ownedPerks.addAll(ownedPerks);
         c.activePerks.addAll(activePerks);
         c.firstLogin = firstLogin;

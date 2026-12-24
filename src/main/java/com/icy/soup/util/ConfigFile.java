@@ -1,5 +1,6 @@
 package com.icy.soup.util;
 
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -10,6 +11,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 
 /** A .yml in the plugin folder, always read and written as UTF-8 (1.7/1.8 use the system charset otherwise). */
@@ -19,6 +21,7 @@ public final class ConfigFile {
     private final String name;
     private final File file;
     private YamlConfiguration yaml = new YamlConfiguration();
+    private boolean broken;
 
     public ConfigFile(JavaPlugin plugin, String name) {
         this.plugin = plugin;
@@ -53,7 +56,28 @@ public final class ConfigFile {
             }
         }
         yaml = loaded;
+        broken = !ok;
         return ok;
+    }
+
+    /**
+     * Runs once on a file from an older Soup ("file-version" is missing or lower), so that new kits and perks
+     * reach servers that already have the file without bringing back what was deleted from it later.
+     */
+    public void upgrade(int version, Consumer<YamlConfiguration> change) {
+        if (broken || (yaml.isSet("file-version") && yaml.getInt("file-version") >= version)) return;
+        change.accept(yaml);
+        yaml.set("file-version", version);
+        save();
+        plugin.getLogger().info("Added what is new to " + name + ".");
+    }
+
+    /** Copies a part of the built-in file into this one. */
+    public void copyDefault(String path) {
+        ConfigurationSection from = yaml.getDefaults() == null ? null : yaml.getDefaults().getConfigurationSection(path);
+        if (from == null) return;
+        yaml.set(path, null);
+        for (String key : from.getKeys(true)) if (!from.isConfigurationSection(key)) yaml.set(path + "." + key, from.get(key));
     }
 
     public void save() {

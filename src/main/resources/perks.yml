@@ -1,5 +1,6 @@
-# Bought once with credits, then switched on and off in the Perks menu (27 slots).
+# Bought once with credits, then switched on and off in the Perks menu (36 slots).
 # value: what each perk does is in its lore. Set enabled: false to hide one.
+file-version: 2
 max-active: 2
 
 perks:
@@ -45,3 +46,57 @@ perks:
     lore: ["&7Earn &f%value%% &7more credits per kill."]
     price: 1000
     value: 50
+
+  sore-loser:
+    slot: 19
+    icon: GLOWSTONE_DUST
+    name: "&6Sore Loser"
+    lore: ["&7Automatically send salty messages", "&7to players when they kill you."]
+    price: 50
+    messages:
+      - "You only won because I was lagging, %killer%"
+      - "%killer% 1v1 me again, that didn't count"
+      - "My mouse disconnected..."
+      - "Nice kit %killer%, try winning without it"
+      - "I wasn't even trying"
+  stunt-devil:
+    slot: 20
+    icon: ENDER_PEARL
+    name: "&bStunt Devil"
+    lore: ["&7If you take fall damage, there is", "&7a &f%value%% &7chance you will not take", "&7any fall damage."]
+    price: 50
+    value: 50
+  elemental-switch:
+    slot: 21
+    icon: LAVA_BUCKET
+    name: "&cElemental Switch"
+    lore: ["&7Lava becomes water,", "&7and water becomes lava."]
+    price: 50
+    # damage every half second in water
+    value: 4
+  regeneration:
+    slot: 22
+    icon: REDSTONE
+    name: "&dRegeneration"
+    lore: ["&7Receive a total of &f%value% &7seconds", "&7of regeneration upon a kill."]
+    price: 50
+    value: 5
+  relinquish:
+    slot: 23
+    icon: BOWL
+    name: "&eRelinquish"
+    lore: ["&7Every attack, there is a &f%value%% &7chance", "&7of removing a bowl from your inventory."]
+    price: 50
+    value: 20
+  automatic-soup:
+    slot: 24
+    icon: RED_MUSHROOM
+    name: "&5Automatic Soup"
+    lore: ["&7Automatically removes the bowl", "&7after consuming a soup."]
+    price: 50
+  killstreak-saver:
+    slot: 25
+    icon: NETHER_STAR
+    name: "&bKillstreak Saver"
+    lore: ["&7Upon death, your killstreak will be", "&7saved and this perk will be removed."]
+    price: 100

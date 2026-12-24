@@ -1,9 +1,11 @@
 package com.icy.soup.util;
 
+import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.HashMap;
@@ -61,7 +63,7 @@ public final class Items {
         return item == null || item.getType() == Material.AIR || item.getAmount() <= 0;
     }
 
-    /** "TYPE[:data] [amount] [enchant:level ...] [name:&bAnything to the end]" */
+    /** "TYPE[:data] [amount] [enchant:level ...] [color:#RRGGBB] [name:&bAnything to the end]" */
     public static ItemStack parse(String line) {
         if (line == null || line.trim().isEmpty()) return null;
         line = line.trim();
@@ -83,6 +85,12 @@ public final class Items {
                 continue;
             }
             String[] e = parts[i].split(":");
+            if (e[0].equalsIgnoreCase("color") && item.getItemMeta() instanceof LeatherArmorMeta) {
+                LeatherArmorMeta leather = (LeatherArmorMeta) item.getItemMeta();
+                leather.setColor(Color.fromRGB(Integer.parseInt(e[1].replace("#", ""), 16)));
+                item.setItemMeta(leather);
+                continue;
+            }
             Enchantment enchantment = Enchantment.getByName(
                     ENCHANTS.getOrDefault(e[0].toLowerCase(Locale.ROOT), e[0].toUpperCase(Locale.ROOT)));
             if (enchantment == null) throw new IllegalArgumentException("unknown enchantment '" + e[0] + "'");
@@ -108,6 +116,10 @@ public final class Items {
                 if (known.getValue().equals(key)) key = known.getKey();
             }
             sb.append(' ').append(key).append(':').append(e.getValue());
+        }
+        if (item.getItemMeta() instanceof LeatherArmorMeta) {
+            Color color = ((LeatherArmorMeta) item.getItemMeta()).getColor();
+            if (!color.equals(org.bukkit.Bukkit.getItemFactory().getDefaultLeatherColor())) sb.append(String.format(" color:#%06X", color.asRGB()));
         }
         if (item.hasItemMeta() && item.getItemMeta().hasDisplayName()) {
             sb.append(" name:").append(item.getItemMeta().getDisplayName().replace('\u00a7', '&'));

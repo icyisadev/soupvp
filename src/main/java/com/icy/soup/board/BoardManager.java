@@ -30,6 +30,14 @@ public final class BoardManager implements Listener {
     public BoardManager(Soup plugin) {
         this.plugin = plugin;
         this.file = new ConfigFile(plugin, "scoreboard.yml");
+        file.upgrade(2, y -> {
+            List<String> lines = new ArrayList<>(y.getStringList("lines"));
+            if (lines.contains("%primary%")) return;
+            int at = lines.indexOf("%combattag%");
+            if (at < 0) return;
+            lines.addAll(at + 1, java.util.Arrays.asList("%primary%", "%secondary%"));
+            y.set("lines", lines);
+        });
     }
 
     public void load() {
@@ -74,10 +82,14 @@ public final class BoardManager implements Listener {
         }
         List<String> out = new ArrayList<>();
         for (String line : y.getStringList("lines")) {
-            // these two lines only exist while their timer runs
+            // these lines only exist while their timer runs
             if (line.contains("%combattag%")) {
                 long left = plugin.combat().left(player);
                 if (left > 0) out.add(CC.t(line.replace("%combattag%", y.getString("formats.combattag", "").replace("%time%", CC.clock(left)))));
+            } else if (line.contains("%primary%") || line.contains("%secondary%")) {
+                String which = line.contains("%primary%") ? "primary" : "secondary";
+                long left = plugin.abilities().left(player, which.equals("primary") ? 0 : 1);
+                if (left > 0) out.add(CC.t(line.replace("%" + which + "%", y.getString("formats." + which, "").replace("%time%", CC.clock(left)))));
             } else if (line.contains("%spawn%")) {
                 long left = plugin.spawn().warmupLeft(player);
                 if (left > 0) out.add(CC.t(line.replace("%spawn%", y.getString("formats.spawn", "").replace("%time%", CC.clock(left)))));

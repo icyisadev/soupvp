@@ -1,6 +1,7 @@
 package com.icy.soup.combat;
 
 import com.icy.soup.Soup;
+import com.icy.soup.ability.Ability;
 import com.icy.soup.claim.ClaimListener;
 import com.icy.soup.data.PlayerData;
 import com.icy.soup.util.CC;
@@ -60,16 +61,21 @@ public final class CombatManager implements Listener {
         plugin.spawn().cancelWarmup(player, "Spawn-Cancelled-Combat");
     }
 
+    /** Puts both in combat; the attacker gets the kill if the victim dies of something else. */
+    public void hit(Player victim, Player attacker) {
+        left(victim); // drops an expired tag first
+        tag(victim);
+        tag(attacker);
+        lastHitBy.put(victim.getUniqueId(), attacker.getUniqueId());
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onHit(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player)) return;
         Player victim = (Player) event.getEntity();
         Player attacker = ClaimListener.source(event.getDamager());
         if (attacker == null || attacker.equals(victim)) return;
-        left(victim); // drops an expired tag first
-        tag(victim);
-        tag(attacker);
-        lastHitBy.put(victim.getUniqueId(), attacker.getUniqueId());
+        hit(victim, attacker);
         if (plugin.config().getBoolean("kits-never-break", true)) {
             Bukkit.getScheduler().runTask(plugin, () -> {
                 repair(victim);
@@ -111,7 +117,7 @@ public final class CombatManager implements Listener {
         event.setCancelled(true);
         if (player.getHealth() >= player.getMaxHealth()) return;
         player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + heal));
-        player.setItemInHand(new ItemStack(Material.BOWL));
+        player.setItemInHand(plugin.perks().has(player, "automatic-soup") ? null : new ItemStack(Material.BOWL));
         player.updateInventory();
     }
 
@@ -159,8 +165,9 @@ public final class CombatManager implements Listener {
 
         PlayerData dead = plugin.data().get(victim);
         dead.deaths++;
-        dead.killstreak = 0;
+        if (!plugin.perks().saveStreak(victim)) dead.killstreak = 0;
         if (killer == null || killer.equals(victim)) return;
+        plugin.perks().onKilledBy(victim, killer);
 
         PlayerData data = plugin.data().get(killer);
         int levelBefore = plugin.levels().of(data);
@@ -168,6 +175,7 @@ public final class CombatManager implements Listener {
         data.killstreak++;
         data.bestStreak = Math.max(data.bestStreak, data.killstreak);
         long credits = plugin.perks().killCredits(killer, plugin.config().getLong("credits.per-kill", 10));
+        if (plugin.abilities().has(killer, Ability.Type.DOUBLE_CREDITS)) credits *= 2;
         data.credits += credits;
         plugin.send(killer, "Kill", "%player%", victim.getName(), "%credits%", CC.number(credits));
         plugin.perks().onKill(killer);

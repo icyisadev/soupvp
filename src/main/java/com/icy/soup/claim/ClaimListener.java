@@ -1,6 +1,7 @@
 package com.icy.soup.claim;
 
 import com.icy.soup.Soup;
+import com.icy.soup.ability.AbilityManager;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -155,11 +156,14 @@ public final class ClaimListener implements Listener {
         }
     }
 
-    /** The player behind a hit: the attacker, or whoever shot the projectile. */
+    /** The player behind a hit: the attacker, whoever shot the projectile or whose ability made the mob. */
     public static Player source(Entity damager) {
         if (damager instanceof Player) return (Player) damager;
         if (damager instanceof Projectile && ((Projectile) damager).getShooter() instanceof Player) {
             return (Player) ((Projectile) damager).getShooter();
+        }
+        if (damager != null && damager.hasMetadata(AbilityManager.OWNER)) {
+            return org.bukkit.Bukkit.getPlayer((java.util.UUID) damager.getMetadata(AbilityManager.OWNER).get(0).value());
         }
         return null;
     }

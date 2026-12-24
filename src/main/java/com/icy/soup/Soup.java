@@ -1,5 +1,6 @@
 package com.icy.soup;
 
+import com.icy.soup.ability.AbilityManager;
 import com.icy.soup.board.BoardManager;
 import com.icy.soup.board.ChatListener;
 import com.icy.soup.board.TabManager;
@@ -68,6 +69,7 @@ public final class Soup extends JavaPlugin {
     private SpawnManager spawn;
     private KitManager kits;
     private PerkManager perks;
+    private AbilityManager abilities;
     private CombatManager combat;
     private BountyManager bounties;
     private BoardManager boards;
@@ -96,6 +98,7 @@ public final class Soup extends JavaPlugin {
         spawn = new SpawnManager(this);
         kits = new KitManager(this);
         perks = new PerkManager(this);
+        abilities = new AbilityManager(this);
         combat = new CombatManager(this);
         bounties = new BountyManager(this);
         boards = new BoardManager(this);
@@ -106,12 +109,14 @@ public final class Soup extends JavaPlugin {
         factionEditor = new FactionEditor(this);
         bounties.load();
 
-        for (Listener l : new Listener[]{data, spawn, perks, combat, boards, tab, profiles, border, factionMap, factionEditor, new ClaimListener(this),
+        for (Listener l : new Listener[]{data, spawn, perks, abilities, combat, boards, tab, profiles, border, factionMap, factionEditor, new ClaimListener(this),
                 new RefillManager(this), new ChatListener(this), new MenuListener(this)}) {
             Bukkit.getPluginManager().registerEvents(l, this);
         }
         data.start();
         spawn.start();
+        perks.start();
+        abilities.start();
         boards.start();
         tab.start();
         profiles.start();
@@ -139,6 +144,7 @@ public final class Soup extends JavaPlugin {
     @Override
     public void onDisable() {
         if (profiles != null) profiles.stop();
+        if (abilities != null) abilities.stop();
         if (border != null) border.clearAll();
         if (factionMap != null) factionMap.hideAll();
         if (boards != null) boards.stop();
@@ -299,6 +305,10 @@ public final class Soup extends JavaPlugin {
 
     public PerkManager perks() {
         return perks;
+    }
+
+    public AbilityManager abilities() {
+        return abilities;
     }
 
     public CombatManager combat() {

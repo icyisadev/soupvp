@@ -1,6 +1,7 @@
 package com.icy.soup.kit;
 
 import com.icy.soup.Soup;
+import com.icy.soup.ability.Ability;
 import com.icy.soup.data.PlayerData;
 import com.icy.soup.menu.Menu;
 import com.icy.soup.util.CC;
@@ -30,6 +31,16 @@ public final class KitManager {
     public KitManager(Soup plugin) {
         this.plugin = plugin;
         this.file = new ConfigFile(plugin, "kits.yml");
+        file.upgrade(2, y -> {
+            // the first Soup came with a plain Archer: make room for the real one unless it was edited
+            if (y.getStringList("kits.archer.items").equals(java.util.Arrays.asList("IRON_SWORD sharpness:1", "BOW power:2 infinity:1", "ARROW 1"))) {
+                y.set("kits.archer", null);
+            }
+            if (!y.isSet("rarities")) file.copyDefault("rarities");
+            for (String id : y.getDefaults().getConfigurationSection("kits").getKeys(false)) {
+                if (!y.isSet("kits." + id)) file.copyDefault("kits." + id);
+            }
+        });
         load();
     }
 
@@ -63,17 +74,85 @@ public final class KitManager {
                     if (type == null) throw new IllegalArgumentException("unknown effect '" + p[0] + "'");
                     kit.effects.add(new PotionEffect(type, Integer.MAX_VALUE, p.length > 1 ? Integer.parseInt(p[1]) - 1 : 0, true));
                 }
+                kit.price = Math.max(0, c.getLong("price", 0));
+                kit.rarity = c.getString("rarity", "");
+                kit.abilities = new ArrayList<>();
+                ConfigurationSection list = c.getConfigurationSection("abilities");
+                if (list != null) for (String key : list.getKeys(false)) kit.abilities.add(ability(key, list.getConfigurationSection(key)));
                 kit.fillSoup = c.getBoolean("fill-soup", true);
                 kit.icon = Items.parse(c.getString("icon", "DIAMOND_SWORD"));
                 if (kit.icon == null) kit.icon = new ItemStack(Material.DIAMOND_SWORD);
                 org.bukkit.inventory.meta.ItemMeta meta = kit.icon.getItemMeta();
-                meta.setDisplayName(CC.t("&b" + kit.name));
-                meta.setLore(CC.t(c.getStringList("lore")));
+                meta.setDisplayName(CC.t(color(kit) + kit.name));
+                meta.setLore(lore(kit, c.getStringList("lore")));
                 kit.icon.setItemMeta(meta);
                 kits.put(kit.id, kit);
             } catch (RuntimeException e) {
                 plugin.getLogger().warning("kits.yml: kit '" + id + "' was skipped: " + e.getMessage());
             }
+        }
+    }
+
+    private static Ability ability(String id, ConfigurationSection c) {
+        Ability.Type type = Ability.Type.of(id);
+        if (c == null) throw new IllegalArgumentException("ability '" + id + "' has no settings");
+        String name = c.getString("name", id);
+        ItemStack item = Items.parse(c.getString("item"));
+        if (item != null && !type.isPassive()) {
+            org.bukkit.inventory.meta.ItemMeta meta = item.getItemMeta();
+            meta.setDisplayName(CC.t(name));
+            item.setItemMeta(meta);
+        }
+        return new Ability(type, name, c.getString("text", ""), item, c.getLong("cooldown", 0), c);
+    }
+
+    /** The colour of the kit's rarity. */
+    private String color(Kit kit) {
+        return file.get().getString("rarities." + kit.rarity, "&b");
+    }
+
+    private List<String> lore(Kit kit, List<String> own) {
+        List<String> out = new ArrayList<>(own);
+        if (!own.isEmpty()) out.add("");
+        out.add("&6&lKit Information:");
+        out.add("&7• &ePrice: &f" + CC.number(kit.price));
+        if (!kit.rarity.isEmpty()) out.add("&7• &eRarity: " + color(kit) + kit.rarity);
+        if (!kit.effects.isEmpty()) {
+            out.add("");
+            out.add("&6&lPotion Effects:");
+            for (PotionEffect e : kit.effects) out.add("&7• &e" + effectName(e.getType()) + ": &f" + (e.getAmplifier() + 1));
+        }
+        if (!kit.abilities.isEmpty()) {
+            out.add("");
+            out.add("&6&lUsage:");
+            for (Ability a : kit.abilities) {
+                if (a.text.isEmpty()) continue;
+                String line = "&7• " + a.name + ": &f";
+                for (String word : a.text.split(" ")) {
+                    if (CC.strip(line).length() + word.length() > 40) {
+                        out.add(line);
+                        line = "   &f";
+                    }
+                    line += word + " ";
+                }
+                out.add(line);
+            }
+        }
+        return CC.t(out);
+    }
+
+    private static String effectName(PotionEffectType type) {
+        switch (type.getName()) {
+            case "INCREASE_DAMAGE": return "Strength";
+            case "DAMAGE_RESISTANCE": return "Resistance";
+            case "SLOW": return "Slowness";
+            case "JUMP": return "Jump Boost";
+            default:
+                StringBuilder sb = new StringBuilder();
+                for (String w : type.getName().toLowerCase().split("_")) {
+                    sb.append(sb.length() == 0 ? "" : " ").append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+                }
+                return sb.toString();
         }
     }
 
@@ -86,7 +165,15 @@ public final class KitManager {
     }
 
     public boolean canUse(Player player, Kit kit) {
+        return hasPermission(player, kit) && isOwned(player, kit);
+    }
+
+    private static boolean hasPermission(Player player, Kit kit) {
         return kit.permission.isEmpty() || player.hasPermission(kit.permission);
+    }
+
+    private boolean isOwned(Player player, Kit kit) {
+        return kit.price <= 0 || plugin.data().get(player).ownedKits.contains(kit.id);
     }
 
     /** The selected kit, else the default from kits.yml, else the first one they may use. */
@@ -123,7 +210,7 @@ public final class KitManager {
         PlayerInventory inv = player.getInventory();
         inv.clear();
         inv.setArmorContents(new ItemStack[4]);
-        for (PotionEffect e : player.getActivePotionEffects()) player.removePotionEffect(e.getType());
+        for (PotionEffect e : new java.util.ArrayList<>(player.getActivePotionEffects())) player.removePotionEffect(e.getType());
         if (kit == null) {
             player.updateInventory();
             return;
@@ -132,16 +219,26 @@ public final class KitManager {
         inv.setChestplate(copy(kit.chestplate));
         inv.setLeggings(copy(kit.leggings));
         inv.setBoots(copy(kit.boots));
-        for (ItemStack item : kit.items) inv.addItem(item.clone());
-        if (kit.fillSoup) {
-            for (int i = 0; i < 36; i++) {
-                if (Items.isEmpty(inv.getItem(i))) inv.setItem(i, new ItemStack(Material.MUSHROOM_SOUP));
-            }
-        }
+        ItemStack[] items = contents(kit);
+        for (int i = 0; i < 36; i++) inv.setItem(i, items[i]);
+        plugin.abilities().setKit(player, kit);
         for (PotionEffect e : kit.effects) player.addPotionEffect(e, true);
         inv.setHeldItemSlot(0);
         player.updateInventory();
         plugin.send(player, "Kit-Equipped", "%kit%", kit.name);
+    }
+
+    /** What goes into the 36 slots: the first item, the ability items, everything else, then soup. */
+    private static ItemStack[] contents(Kit kit) {
+        List<ItemStack> items = new ArrayList<>(kit.items);
+        int at = Math.min(1, items.size());
+        for (Ability a : kit.abilities) if (a.item != null && !a.type.isPassive()) items.add(at++, a.item);
+        ItemStack[] out = new ItemStack[36];
+        for (int i = 0; i < 36; i++) {
+            if (i < items.size()) out[i] = items.get(i).clone();
+            else if (kit.fillSoup) out[i] = new ItemStack(Material.MUSHROOM_SOUP);
+        }
+        return out;
     }
 
     private static ItemStack copy(ItemStack item) {
@@ -155,20 +252,60 @@ public final class KitManager {
         int slot = 0;
         for (Kit kit : kits.values()) {
             if (slot >= rows * 9) break;
-            boolean allowed = canUse(player, kit);
+            boolean allowed = hasPermission(player, kit);
+            boolean owned = isOwned(player, kit);
             ItemStack icon = kit.icon.clone();
             org.bukkit.inventory.meta.ItemMeta meta = icon.getItemMeta();
             List<String> lore = meta.hasLore() ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
             lore.add("");
-            lore.add(CC.t(!allowed ? "&cLocked" : kit == selected ? "&aSelected" : "&eClick to select"));
+            lore.add(CC.t(!allowed ? "&cLocked" : !owned ? "&c&lLeft-Click To Purchase" : kit == selected ? "&aSelected" : "&a&lLeft-Click To Equip"));
+            lore.add(CC.t("&bRight-Click To Preview"));
             meta.setLore(lore);
             icon.setItemMeta(meta);
             if (kit == selected) Items.glow(icon);
             menu.set(slot++, icon, e -> {
-                select(player, kit);
-                if (allowed) player.closeInventory();
+                if (e.isRightClick()) {
+                    openPreview(player, kit);
+                } else if (allowed && !owned) {
+                    openPurchase(player, kit);
+                } else {
+                    select(player, kit);
+                    if (allowed) player.closeInventory();
+                }
             });
         }
+        menu.open(player);
+    }
+
+    /** The kit as it will look in the inventory: hotbar at the bottom, armor under it. */
+    private void openPreview(Player player, Kit kit) {
+        Menu menu = new Menu("&8Preview: " + kit.name, 54);
+        ItemStack[] items = contents(kit);
+        for (int i = 0; i < 36; i++) if (items[i] != null) menu.set(i < 9 ? i + 27 : i - 9, items[i], null);
+        ItemStack[] armor = {kit.helmet, kit.chestplate, kit.leggings, kit.boots};
+        for (int i = 0; i < 4; i++) if (armor[i] != null) menu.set(45 + i, armor[i].clone(), null);
+        menu.set(53, Items.of(Material.ARROW, 0, "&eBack", null), e -> openMenu(player));
+        menu.open(player);
+    }
+
+    private void openPurchase(Player player, Kit kit) {
+        PlayerData data = plugin.data().get(player);
+        Menu menu = new Menu("&8Buy " + kit.name + "?", 9);
+        menu.set(1, Items.of(Material.WOOL, 5, "&aConfirm Purchase", java.util.Arrays.asList("",
+                "&eCredits Required: &f" + CC.number(kit.price), "&eYour Credits: &f" + CC.number(data.credits))), e -> {
+            if (get(kit.id) != kit || isOwned(player, kit)) {
+                openMenu(player); // changed in the meantime
+            } else if (data.credits < kit.price) {
+                plugin.send(player, "Not-Enough-Credits");
+            } else {
+                data.credits -= kit.price;
+                data.ownedKits.add(kit.id);
+                plugin.send(player, "Kit-Bought", "%kit%", kit.name, "%price%", CC.number(kit.price));
+                select(player, kit);
+                player.closeInventory();
+            }
+        });
+        menu.set(7, Items.of(Material.WOOL, 14, "&cCancel", null), e -> openMenu(player));
         menu.open(player);
     }
 
@@ -184,6 +321,7 @@ public final class KitManager {
             ItemStack item = inv.getItem(i);
             if (Items.isEmpty(item) || item.getType() == Material.MUSHROOM_SOUP) continue;
             if (first == null) first = item;
+            if (isAbilityItem(get(id), item)) continue;
             items.add(Items.format(item));
         }
         ConfigurationSection c = file.get().getConfigurationSection(path);
@@ -205,6 +343,12 @@ public final class KitManager {
         c.set("fill-soup", true);
         file.save();
         load();
+    }
+
+    /** Those stay under "abilities:" and must not be saved as a normal item too. */
+    private static boolean isAbilityItem(Kit kit, ItemStack item) {
+        if (kit != null) for (Ability a : kit.abilities) if (a.item != null && !a.type.isPassive() && a.item.isSimilar(item)) return true;
+        return false;
     }
 
     private static String armor(ItemStack item) {

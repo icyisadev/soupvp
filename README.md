@@ -33,6 +33,16 @@ To build inside a claim you need creative mode and `soup.claim.bypass`.
 | `/soup kit create / delete <name>` | `soup.admin` | `create` saves your inventory, armor and effects |
 | `/soup credits give / take / set <player> <amount>` | `soup.admin` | Works offline too |
 
+## Kits and perks
+
+22 kits with abilities plus Tank, Ninja and Pyro, all in `kits.yml`: gear, effects, price, rarity, ability items, cooldowns
+and strengths. Left click in the Kit Selector equips (or buys) a kit, right click previews it. A kit with `price: 0` is free.
+Abilities don't work in spawn and never hit anyone there. Blocks they make replace only air and disappear again.
+
+`perks.yml` has 13 perks. `max-active` is how many a player can have on at once.
+
+Updating from an older Soup adds the new kits, perks and scoreboard lines to your files once; nothing you changed is touched.
+
 ## Files
 
 `config.yml` `messages.yml` `scoreboard.yml` `tab.yml` `kits.yml` `perks.yml`. `claims.yml` and `spawn.yml` are written by the commands.

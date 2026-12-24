@@ -9,6 +9,9 @@ Moved: "&cYou've moved."
 # Kits
 Kit-Equipped: "&aEquipped kit: %kit%"
 Kit-Selected: "&aSelected kit: %kit%"
+Kit-Bought: "&aBought kit %kit% for %price% credits."
+Ability-Cooldown: "&cYou cannot use this for another &e%time%&c."
+Archer-Hit: "&8[&e%blocks% Blocks&8] &fYou have dealt &c%hearts%❤ &fto &c%player%&f!"
 No-Previous-Kit: "&cYou don't have a previous kit."
 
 # Spawn
@@ -36,6 +39,7 @@ Level-Up: "&fYou're now level %level% &8(&b%kills_to_next% &fkills to the next o
 Perk-Bought: "&aBought %perk% &afor %price% credits."
 Perk-Enabled: "&aEnabled %perk%"
 Perk-Disabled: "&cDisabled %perk%"
+Killstreak-Saved: "&aYour killstreak of %killstreak% was saved, and the perk is used up."
 Perk-Limit: "&cYou can only have %max% perks on. Turn one off first."
 
 # Your Profile

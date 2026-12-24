@@ -176,11 +176,12 @@ public final class SpawnManager implements Listener {
     public void toSpawn(Player player) {
         if (isExempt(player)) return;
         states.put(player.getUniqueId(), State.SPAWN);
+        plugin.abilities().setKit(player, null);
         safeLanding.remove(player.getUniqueId());
         boolean wand = hasWand(player);
         player.getInventory().clear();
         player.getInventory().setArmorContents(new ItemStack[4]);
-        for (PotionEffect e : player.getActivePotionEffects()) player.removePotionEffect(e.getType());
+        for (PotionEffect e : new java.util.ArrayList<>(player.getActivePotionEffects())) player.removePotionEffect(e.getType());
         player.setHealth(player.getMaxHealth());
         player.setFoodLevel(20);
         player.setSaturation(20f);

@@ -1,8 +1,9 @@
+file-version: 2
 enabled: true
 title: "&b&lSoupPvP"
 # Max 15 lines, about 26 visible characters each.
 # %player_kills% %killstreak% %best_killstreak% %deaths% %formatted_tokens% %level% %kills_to_next% %bounty% %online% %max_online% %player_name%
-# %combattag% and %spawn% lines are hidden while their timer isn't running.
+# %combattag%, %primary%, %secondary% (ability cooldowns) and %spawn% lines are hidden while their timer isn't running.
 lines:
   - ""
   - "&7&m--------------------"
@@ -12,12 +13,16 @@ lines:
   - "&fDeaths: &b%deaths%"
   - "&fCredits: &b%formatted_tokens%"
   - "%combattag%"
+  - "%primary%"
+  - "%secondary%"
   - "%spawn%"
   - ""
   - "&bpvptown.com"
   - "&7&m--------------------"
 formats:
   combattag: "&fCombat Timer: &c%time%"
+  primary: "&fPrimary Ability: &d%time%"
+  secondary: "&fSecondary Ability: &9%time%"
   spawn: "&fSpawn: &a%time%"
 
 nametags:
