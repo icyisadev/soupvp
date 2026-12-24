@@ -154,7 +154,8 @@ public final class CombatManager implements Listener {
         plugin.perks().onKill(killer);
         plugin.bounties().claim(killer, victim);
         int level = plugin.levels().of(data);
-        if (level > levelBefore) plugin.send(killer, "Level-Up", "%level%", plugin.levels().display(level));
+        if (level > levelBefore) plugin.send(killer, "Level-Up", "%level%", plugin.levels().display(level),
+                "%kills_to_next%", CC.number(plugin.levels().left(data)));
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

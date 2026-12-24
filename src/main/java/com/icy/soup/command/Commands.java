@@ -78,7 +78,11 @@ public final class Commands implements TabExecutor {
                 break;
             case "spawn":
             case "warzone": {
-                Claim claim = plugin.claims().selection(player, Claim.Type.valueOf(sub.toUpperCase(Locale.ROOT)));
+                String faction = sub.equals("spawn") ? "Spawn" : "Warzone";
+                if (plugin.claims().find(faction) == null) {
+                    plugin.claims().create(faction, sub.equals("spawn") ? Claim.Type.SAFEZONE : Claim.Type.WARZONE);
+                }
+                Claim claim = plugin.claims().selection(player, plugin.claims().find(faction));
                 if (claim == null) {
                     plugin.send(player, "Claim-No-Selection");
                     break;

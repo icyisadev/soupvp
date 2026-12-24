@@ -12,8 +12,8 @@ SoupPvP core for PvPTown. Java 21+, 1.7 - 1.8 (built for a 1.8.8 server that als
 ## First setup
 
 1. Stand at spawn and run `/setspawn`.
-2. `/claim wand`, left click one corner and right click the other, then `/claim spawn`.
-3. Select the fighting area the same way and run `/claim warzone`.
+2. `/f wand`, left click one corner and right click the other, then `/f claimfor Spawn`.
+3. Select the fighting area the same way and run `/f claimfor Warzone`.
 4. Write `[Refill]` on a sign.
 
 To build inside a claim you need creative mode and `soup.claim.bypass`.
@@ -25,6 +25,8 @@ To build inside a claim you need creative mode and `soup.claim.bypass`.
 | `/spawn` | | Teleport after 5 seconds, cancelled by moving |
 | `/bounty`, `/bounty add <player> <amount>` | | Bounty List, or add one with credits |
 | `/setspawn` | `soup.setspawn` (op) | |
+| `/f show <faction>`, `/f list`, `/f map` | | Look at claimed land |
+| `/f wand`, `/f createsystem <name> <SAFEZONE / WARZONE>`, `/f claimfor <faction>`, `/f unclaim`, `/f forcedisband <faction>` | `soup.claim` (op) | Edit land, same as in Mage. Also `/faction` `/t` `/team` `/fac` |
 | `/claim wand / spawn / warzone / remove / list` | `soup.claim` (op) | `remove` removes the claim you stand in |
 | `/soup reload` | `soup.admin` (op) | |
 | `/soup kit create / delete <name>` | `soup.admin` | `create` saves your inventory, armor and effects |

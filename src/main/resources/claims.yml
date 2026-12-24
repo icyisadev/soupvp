@@ -1,3 +1,8 @@
-# Written by /claim. world;minX;minZ;maxX;maxZ
-spawn: []
-warzone: []
+# Written by /faction and /claim. Claims are world;minX;minZ;maxX;maxZ
+factions:
+  Spawn:
+    type: SAFEZONE
+    claims: []
+  Warzone:
+    type: WARZONE
+    claims: []

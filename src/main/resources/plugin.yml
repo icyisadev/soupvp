@@ -17,6 +17,10 @@ commands:
     description: See bounties, or put one on a player
     usage: /bounty [add <player> <amount>]
     aliases: [bounties]
+  faction:
+    description: Edit Spawn, Warzone and other claimed land
+    usage: /f help
+    aliases: [f, t, team, fac]
   claim:
     description: Claim land for Spawn or Warzone
     usage: /claim <wand|spawn|warzone|remove|list>
@@ -41,7 +45,7 @@ permissions:
     description: /setspawn
     default: op
   soup.claim:
-    description: /claim and the claiming wand
+    description: The claiming wand, /claim and the /faction admin commands
     default: op
   soup.claim.bypass:
     description: Build in Spawn and Warzone while in creative mode

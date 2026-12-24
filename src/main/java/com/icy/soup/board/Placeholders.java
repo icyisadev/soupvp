@@ -24,6 +24,7 @@ public final class Placeholders {
                 .replace("%deaths%", CC.number(d.deaths))
                 .replace("%formatted_tokens%", CC.number(d.credits))
                 .replace("%level%", plugin.levels().display(level))
+                .replace("%kills_to_next%", CC.number(plugin.levels().left(d)))
                 .replace("%bounty%", CC.number(plugin.bounties().get(player.getUniqueId())))
                 .replace("%max_online%", String.valueOf(Bukkit.getMaxPlayers()))
                 .replace("%online%", String.valueOf(online()));

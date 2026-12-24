@@ -7,9 +7,11 @@ import com.icy.soup.bounty.BountyManager;
 import com.icy.soup.claim.BorderManager;
 import com.icy.soup.claim.ClaimListener;
 import com.icy.soup.claim.ClaimManager;
+import com.icy.soup.claim.FactionMap;
 import com.icy.soup.combat.CombatManager;
 import com.icy.soup.combat.Levels;
 import com.icy.soup.command.Commands;
+import com.icy.soup.command.FactionCommand;
 import com.icy.soup.data.DataManager;
 import com.icy.soup.data.Database;
 import com.icy.soup.data.PlayerData;
@@ -36,6 +38,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.lang.reflect.Field;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
@@ -59,6 +62,7 @@ public final class Soup extends JavaPlugin {
     private Levels levels;
     private ClaimManager claims;
     private BorderManager border;
+    private FactionMap factionMap;
     private SpawnManager spawn;
     private KitManager kits;
     private PerkManager perks;
@@ -96,9 +100,10 @@ public final class Soup extends JavaPlugin {
         tab = new TabManager(this);
         profiles = new ProfileManager(this);
         border = new BorderManager(this);
+        factionMap = new FactionMap(this);
         bounties.load();
 
-        for (Listener l : new Listener[]{data, spawn, perks, combat, boards, tab, profiles, border, new ClaimListener(this),
+        for (Listener l : new Listener[]{data, spawn, perks, combat, boards, tab, profiles, border, factionMap, new ClaimListener(this),
                 new RefillManager(this), new ChatListener(this), new MenuListener(this)}) {
             Bukkit.getPluginManager().registerEvents(l, this);
         }
@@ -117,7 +122,11 @@ public final class Soup extends JavaPlugin {
             c.setExecutor(commands);
             c.setTabCompleter(commands);
         }
+        FactionCommand faction = new FactionCommand(this);
+        getCommand("faction").setExecutor(faction);
+        getCommand("faction").setTabCompleter(faction);
         Bukkit.getScheduler().runTask(this, this::takeCommands);
+        Bukkit.getScheduler().runTaskLater(this, this::takeCommands, 100L); // plugins that register late
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             long now = System.currentTimeMillis();
             quiet.values().removeIf(t -> t < now);
@@ -128,6 +137,7 @@ public final class Soup extends JavaPlugin {
     public void onDisable() {
         if (profiles != null) profiles.stop();
         if (border != null) border.clearAll();
+        if (factionMap != null) factionMap.hideAll();
         if (boards != null) boards.stop();
         try {
             lunar.stop();
@@ -153,7 +163,10 @@ public final class Soup extends JavaPlugin {
         }
     }
 
-    /** Flare's essentials module also has /spawn and /setspawn and loads first, so the plain names are taken back here. */
+    /**
+     * Flare's essentials module also has /spawn and /setspawn and loads first, so the plain names are taken
+     * back here. Same for /f, which Flare uses for friends (/friend still works): Mage does this too.
+     */
     @SuppressWarnings("unchecked")
     private void takeCommands() {
         try {
@@ -163,7 +176,11 @@ public final class Soup extends JavaPlugin {
             Map<String, Command> known = (Map<String, Command>) field.get(map);
             for (String name : getDescription().getCommands().keySet()) {
                 Command ours = known.get("soup:" + name);
-                if (ours != null) known.put(name, ours);
+                if (ours == null) continue;
+                known.put(name, ours);
+                if (!name.equals("faction")) continue;
+                // from plugin.yml: Bukkit forgets aliases that another plugin already had
+                for (Object alias : (List<?>) getDescription().getCommands().get(name).get("aliases")) known.put((String) alias, ours);
             }
         } catch (Throwable t) {
             getLogger().warning("Could not take over /spawn and /setspawn: " + t);
@@ -259,6 +276,10 @@ public final class Soup extends JavaPlugin {
 
     public BorderManager border() {
         return border;
+    }
+
+    public FactionMap factionMap() {
+        return factionMap;
     }
 
     public SpawnManager spawn() {

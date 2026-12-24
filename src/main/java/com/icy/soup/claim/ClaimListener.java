@@ -183,10 +183,10 @@ public final class ClaimListener implements Listener {
         int index = action == Action.LEFT_CLICK_BLOCK ? 0 : 1;
         plugin.claims().select(player, index, block.getLocation());
         plugin.send(player, "Claim-Position", "%position%", String.valueOf(index + 1), "%location%", block.getX() + ", " + block.getZ());
-        Claim selected = plugin.claims().selection(player, Claim.Type.SPAWN);
+        Claim selected = plugin.claims().selection(player, "");
         if (selected != null) {
             plugin.send(player, "Claim-Selected", "%width%", String.valueOf(selected.maxX - selected.minX + 1),
-                    "%length%", String.valueOf(selected.maxZ - selected.minZ + 1));
+                    "%length%", String.valueOf(selected.maxZ - selected.minZ + 1), "%blocks%", String.valueOf(selected.area()));
         }
     }
 

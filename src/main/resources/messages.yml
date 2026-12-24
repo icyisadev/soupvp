@@ -17,7 +17,7 @@ Spawn-Warmup: "&8&l[&b&lSPAWN&8&l] &fTeleporting in &b%time%&f, don't move."
 Spawn-Not-Set: "&cSpawn has not been set."
 Spawn-Cancelled-Combat: "&cTeleport cancelled, you're in combat."
 Spawn-Closed: "&cUse /spawn to go back to spawn."
-Setup-Needed: "&eSoup needs a spawn: use &f/setspawn&e, then &f/claim wand &eand &f/claim spawn&e."
+Setup-Needed: "&eSoup needs a spawn: use &f/setspawn&e, then &f/f wand &eand &f/f claimfor Spawn&e."
 
 # Bounties
 Bounty-Usage: "&cUsage: /bounty add <player> <amount>"
@@ -30,7 +30,7 @@ Player-Not-Found: "&c%player% has never joined."
 
 # Fighting
 Kill: "&fYou killed &b%player% &8(&b+%credits% credits&8)"
-Level-Up: "&fYou're now level %level%"
+Level-Up: "&fYou're now level %level% &8(&b%kills_to_next% &fkills to the next one&8)"
 
 # Perks
 Perk-Bought: "&aBought %perk% &afor %price% credits."
@@ -47,14 +47,39 @@ Profile-No-Space: "&c× &7There isn't enough space in front of you."
 Cannot-Build: "&cYou can't build in %claim%&c."
 Claim-Usage: "&cUsage: /claim <wand|spawn|warzone|remove|list>"
 Claim-Wand: "&aClick two corners, then use &f/claim spawn &aor &f/claim warzone&a."
-Claim-Position: "&aPosition %position% set: &f%location%"
-Claim-Selected: "&aSelected &f%width% x %length%&a."
-Claim-Cleared: "&cSelection cleared."
-Claim-No-Selection: "&cSelect two corners with /claim wand first."
+Claim-Position: "&eSet position &f%position% &eto &f%location%&e."
+Claim-Selected: "&eSelection: &f%width%x%length% &7(%blocks% blocks)"
+Claim-Cleared: "&eSelection cleared."
+Claim-No-Selection: "&cSelect both corners with the claiming wand first."
 Claim-Created: "&aClaimed %claim%&a."
 Claim-Removed: "&cRemoved the %claim% &cclaim you're standing in."
 Claim-None-Here: "&cThere is no claim here."
 Claim-List-Empty: "&cThere are no claims."
+
+# /faction
+Faction-Help: |-
+  &7&m-----------&r &6&lFaction Help &7&m-----------
+  &e/f show <faction> &7- Faction info
+  &e/f list &7| &e/f map
+Faction-Help-Admin: |-
+  &c&lAdmin: &e/f wand &7| &e/f createsystem <name> <SAFEZONE|WARZONE>
+  &e/f claimfor <faction> &7| &e/f unclaim &7| &e/f forcedisband <faction>
+Faction-Usage: "&cUsage: &f%usage%"
+Faction-Unknown-Subcommand: "&cUnknown subcommand. Type &f/f help&c."
+Faction-Not-Found: "&cNo faction named '&f%faction%&c' was found."
+Faction-Name-Invalid: "&cThat faction name is not allowed."
+Faction-Name-Taken: "&cThe name '&f%name%&c' is already taken."
+Faction-Created: "&aCreated system faction &f%faction% &a(%type%). Claim land with &f/f claimfor %faction%&a."
+Faction-Disbanded: "&eFaction &9%faction% &ehas been &cdisbanded &eby &f%player%&e."
+Faction-Wand: "&aYou received the claiming wand."
+Faction-Claimed: "&aClaimed &f%blocks% &ablocks for &f%faction%&a."
+Faction-Show: "%faction% &7(%type%) &8| &7Claims: &f%claims%"
+Faction-List-Header: "&7&m--------&r &6Factions &7&m--------"
+Faction-List-Entry: "&7%position%. %faction% &7(%type%) &8| &7Claims: &f%claims%"
+Faction-Map-Entry: "&eLand %faction% &e(&b%material%&e) is claimed by %faction%"
+Faction-Map-Shown: "&eClaim pillars are now shown! Type &f/f map &eagain to hide them."
+Faction-Map-Hidden: "&eClaim pillars have been hidden!"
+Faction-Map-None: "&cThere are no claims within &f%radius% &cblocks."
 
 # Admin
 Soup-Usage: "&cUsage: /soup reload | kit create <name> | kit delete <name> | credits <give|take|set> <player> <amount>"

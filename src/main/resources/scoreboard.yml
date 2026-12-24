@@ -1,7 +1,7 @@
 enabled: true
 title: "&b&lSoupPvP"
 # Max 15 lines, about 26 visible characters each.
-# %player_kills% %killstreak% %best_killstreak% %deaths% %formatted_tokens% %level% %bounty% %online% %max_online% %player_name%
+# %player_kills% %killstreak% %best_killstreak% %deaths% %formatted_tokens% %level% %kills_to_next% %bounty% %online% %max_online% %player_name%
 # %combattag% and %spawn% lines are hidden while their timer isn't running.
 lines:
   - ""

@@ -92,8 +92,10 @@ chat:
   format: "%level% %player_name%&f: <chatcolor><message>"
 
 levels:
-  # Level 1 + one level for every 5 kills
-  kills-per-level: 5
+  # Every level needs more kills than the one before:
+  # level 2 = 5 kills, level 3 = 6 more, level 4 = 7 more ...  (0 = always the same amount)
+  first-level-kills: 5
+  extra-kills-per-level: 1
   max: 1001
   format: "%level%✫"
   colors:
@@ -107,18 +109,20 @@ levels:
     501-1001: "&6"
 
 claims:
-  names:
-    spawn: "&aSpawn"
-    warzone: "&cWarzone"
-    none: "&2Wilderness"
+  # Colour of a faction's name by its type
+  system-colors:
+    SAFEZONE: "&a"
+    WARZONE: "&c"
+    WILDERNESS: "&2"
+  # /f map shows claims this many blocks around you
+  map-radius: 64
   wand:
     material: GOLD_HOE
-    name: "&aClaiming Wand"
+    name: "&a&lClaiming Wand"
     lore:
-      - "&7Left click: &fposition 1"
-      - "&7Right click: &fposition 2"
-      - "&7Then &f/claim spawn &7or &f/claim warzone"
-      - "&7Sneak + right click air: &fclear"
+      - "&7Left click a block to set position 1"
+      - "&7Right click a block to set position 2"
+      - "&7Shift + right click the air to clear"
 
 # Hotbar in spawn. Slots are 0-8.
 spawn-items:

@@ -7,21 +7,25 @@ import com.icy.soup.util.Items;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Spawn and Warzone claims (claims.yml) and the claiming wand with its glass pillars. */
+/** System factions with their land (claims.yml), and the claiming wand with its glass pillars. */
 public final class ClaimManager {
 
     private final Soup plugin;
     private final ConfigFile file;
     private final List<Claim> claims = new ArrayList<>();
+    private final Map<String, Claim.Type> factions = new LinkedHashMap<>();
     private final Map<UUID, Location[]> selections = new HashMap<>();
     private final Map<UUID, List<Location>> pillars = new HashMap<>();
 
@@ -33,29 +37,97 @@ public final class ClaimManager {
 
     public void load() {
         file.reload();
+        // built-in factions must not come back after /f forcedisband
+        file.get().setDefaults(new YamlConfiguration());
         claims.clear();
-        for (Claim.Type type : Claim.Type.values()) {
-            for (String line : file.get().getStringList(type.name().toLowerCase())) {
-                try {
-                    String[] p = line.split(";");
-                    claims.add(new Claim(type, p[0], Integer.parseInt(p[1]), Integer.parseInt(p[2]),
-                            Integer.parseInt(p[3]), Integer.parseInt(p[4])));
-                } catch (RuntimeException e) {
-                    plugin.getLogger().warning("claims.yml: skipping broken line '" + line + "'");
-                }
+        factions.clear();
+        ConfigurationSection root = file.get().getConfigurationSection("factions");
+        if (root == null) {
+            // first start, or a claims.yml from before /faction existed
+            factions.put("Spawn", Claim.Type.SAFEZONE);
+            factions.put("Warzone", Claim.Type.WARZONE);
+            read("Spawn", file.get().getStringList("spawn"));
+            read("Warzone", file.get().getStringList("warzone"));
+            save();
+            return;
+        }
+        for (String name : root.getKeys(false)) {
+            Claim.Type type = type(root.getString(name + ".type"));
+            if (type == null) {
+                plugin.getLogger().warning("claims.yml: skipping faction '" + name + "', its type must be SAFEZONE or WARZONE");
+                continue;
+            }
+            factions.put(name, type);
+            read(name, root.getStringList(name + ".claims"));
+        }
+    }
+
+    private void read(String faction, List<String> lines) {
+        for (String line : lines) {
+            try {
+                String[] p = line.split(";");
+                claims.add(new Claim(faction, factions.get(faction), p[0], Integer.parseInt(p[1]), Integer.parseInt(p[2]),
+                        Integer.parseInt(p[3]), Integer.parseInt(p[4])));
+            } catch (RuntimeException e) {
+                plugin.getLogger().warning("claims.yml: skipping broken line '" + line + "'");
             }
         }
     }
 
     private void save() {
-        for (Claim.Type type : Claim.Type.values()) {
+        file.get().set("spawn", null);
+        file.get().set("warzone", null);
+        file.get().set("factions", null);
+        file.get().createSection("factions");
+        for (Map.Entry<String, Claim.Type> f : factions.entrySet()) {
             List<String> lines = new ArrayList<>();
-            for (Claim c : claims) {
-                if (c.type == type) lines.add(c.world + ";" + c.minX + ";" + c.minZ + ";" + c.maxX + ";" + c.maxZ);
-            }
-            file.get().set(type.name().toLowerCase(), lines);
+            for (Claim c : of(f.getKey())) lines.add(c.world + ";" + c.minX + ";" + c.minZ + ";" + c.maxX + ";" + c.maxZ);
+            file.get().set("factions." + f.getKey() + ".type", f.getValue().name());
+            file.get().set("factions." + f.getKey() + ".claims", lines);
         }
         file.save();
+    }
+
+    // ------------------------------------------------------------------ system factions
+
+    /** SAFEZONE or WARZONE, any case; null for anything else. */
+    public static Claim.Type type(String name) {
+        for (Claim.Type t : Claim.Type.values()) if (t.name().equalsIgnoreCase(name)) return t;
+        return null;
+    }
+
+    public Map<String, Claim.Type> factions() {
+        return factions;
+    }
+
+    /** The faction's name as it was created, or null. */
+    public String find(String name) {
+        for (String f : factions.keySet()) if (f.equalsIgnoreCase(name)) return f;
+        return null;
+    }
+
+    public void create(String name, Claim.Type type) {
+        factions.put(name, type);
+        save();
+    }
+
+    /** Removes the faction and all of its land. */
+    public void disband(String name) {
+        factions.remove(name);
+        claims.removeIf(c -> c.faction.equals(name));
+        save();
+    }
+
+    public List<Claim> of(String faction) {
+        List<Claim> out = new ArrayList<>();
+        for (Claim c : claims) if (c.faction.equals(faction)) out.add(c);
+        return out;
+    }
+
+    /** Coloured name, like Mage's system factions. */
+    public String display(String faction) {
+        Claim.Type type = factions.get(faction);
+        return CC.t(plugin.config().getString("claims.system-colors." + (type == null ? "WILDERNESS" : type.name()), "&f") + faction);
     }
 
     public List<Claim> all() {
@@ -72,12 +144,12 @@ public final class ClaimManager {
         save();
     }
 
-    /** The claim here, or null. Spawn wins where it overlaps Warzone. */
+    /** The claim here, or null. A safezone wins where it overlaps a warzone. */
     public Claim at(Location loc) {
         Claim found = null;
         for (Claim c : claims) {
             if (!c.contains(loc)) continue;
-            if (c.type == Claim.Type.SPAWN) return c;
+            if (c.type == Claim.Type.SAFEZONE) return c;
             found = c;
         }
         return found;
@@ -85,12 +157,12 @@ public final class ClaimManager {
 
     public boolean isSpawn(Location loc) {
         Claim c = at(loc);
-        return c != null && c.type == Claim.Type.SPAWN;
+        return c != null && c.type == Claim.Type.SAFEZONE;
     }
 
     public List<Claim> spawns() {
         List<Claim> out = new ArrayList<>();
-        for (Claim c : claims) if (c.type == Claim.Type.SPAWN) out.add(c);
+        for (Claim c : claims) if (c.type == Claim.Type.SAFEZONE) out.add(c);
         return out;
     }
 
@@ -115,10 +187,10 @@ public final class ClaimManager {
     }
 
     /** The selection as a claim, or null when a corner is missing or the corners are in different worlds. */
-    public Claim selection(Player player, Claim.Type type) {
+    public Claim selection(Player player, String faction) {
         Location[] sel = selections.get(player.getUniqueId());
         if (sel == null || sel[0] == null || sel[1] == null || !sel[0].getWorld().equals(sel[1].getWorld())) return null;
-        return new Claim(type, sel[0].getWorld().getName(), sel[0].getBlockX(), sel[0].getBlockZ(), sel[1].getBlockX(), sel[1].getBlockZ());
+        return new Claim(faction, factions.get(faction), sel[0].getWorld().getName(), sel[0].getBlockX(), sel[0].getBlockZ(), sel[1].getBlockX(), sel[1].getBlockZ());
     }
 
     public void clearSelection(Player player) {
@@ -152,6 +224,6 @@ public final class ClaimManager {
     }
 
     public String display(Claim claim) {
-        return CC.t(plugin.config().getString("claims.names." + (claim == null ? "none" : claim.type.name().toLowerCase())));
+        return display(claim == null ? "Wilderness" : claim.faction);
     }
 }
