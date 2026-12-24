@@ -35,7 +35,7 @@ public final class PerkManager implements Listener {
 
     public PerkManager(Soup plugin) {
         this.plugin = plugin;
-        this.file = new ConfigFile(plugin, "perks.yml");
+        this.file = new ConfigFile(plugin, "perks.yml", true);
         file.upgrade(2, y -> {
             for (String id : NEW) if (!y.isSet("perks." + id)) file.copyDefault("perks." + id);
         });
@@ -50,12 +50,14 @@ public final class PerkManager implements Listener {
     }
 
     private ConfigurationSection perk(String id) {
-        return file.get().getConfigurationSection("perks." + id);
+        // checked first: Bukkit brings a deleted perk back from the built-in file when asked for its section
+        return file.get().isSet("perks." + id) ? file.get().getConfigurationSection("perks." + id) : null;
     }
 
     public boolean has(Player player, String id) {
+        if (!plugin.data().get(player).activePerks.contains(id)) return false;
         ConfigurationSection c = perk(id);
-        return c != null && file.get().isSet("perks." + id) && c.getBoolean("enabled", true) && plugin.data().get(player).activePerks.contains(id);
+        return c != null && c.getBoolean("enabled", true);
     }
 
     public void openMenu(Player player) {
@@ -70,7 +72,7 @@ public final class PerkManager implements Listener {
         if (root == null) return;
         for (String id : root.getKeys(false)) {
             ConfigurationSection c = perk(id);
-            if (c == null || !root.isSet(id) || !c.getBoolean("enabled", true)) continue;
+            if (c == null || !c.getBoolean("enabled", true)) continue;
             boolean owned = data.ownedPerks.contains(id) || c.getLong("price") <= 0;
             boolean active = data.activePerks.contains(id);
             List<String> lore = new ArrayList<>(c.getStringList("lore"));
@@ -208,7 +210,7 @@ public final class PerkManager implements Listener {
     /** ... and water burns. */
     private void tickWater() {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (fighting(player) && isIn(player, Material.WATER, Material.STATIONARY_WATER) && has(player, "elemental-switch")
+            if (has(player, "elemental-switch") && isIn(player, Material.WATER, Material.STATIONARY_WATER) && fighting(player)
                     && !plugin.claims().isSpawn(player.getLocation())) {
                 player.damage(perk("elemental-switch").getDouble("value", 4));
             }

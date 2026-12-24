@@ -10,6 +10,8 @@ import java.lang.reflect.Method;
 public final class Nms {
 
     private static Method send;
+    private static Method getHandle;
+    private static Field playerConnection;
 
     private Nms() {
     }
@@ -34,12 +36,14 @@ public final class Nms {
     }
 
     public static Object handle(Player player) throws Exception {
-        return player.getClass().getMethod("getHandle").invoke(player);
+        if (getHandle == null) getHandle = player.getClass().getMethod("getHandle");
+        return getHandle.invoke(player);
     }
 
     public static Object connection(Player player) throws Exception {
         Object handle = handle(player);
-        return handle.getClass().getField("playerConnection").get(handle);
+        if (playerConnection == null) playerConnection = handle.getClass().getField("playerConnection");
+        return playerConnection.get(handle);
     }
 
     public static void send(Player player, Object packet) throws Exception {

@@ -39,6 +39,10 @@ import java.util.UUID;
 /** Lunar Client: spawn border, cooldown timers and rank-coloured nametags. Based on Mage's ApolloBridge. */
 public final class ApolloHook implements LunarHook, Listener {
 
+    private static final ItemStack SOUP = new ItemStack(Material.MUSHROOM_SOUP);
+    private static final ItemStack SWORD = new ItemStack(Material.DIAMOND_SWORD);
+    private static final ItemStack COMPASS = new ItemStack(Material.COMPASS);
+
     private final Soup plugin;
     private final BorderModule borders = Apollo.getModuleManager().getModule(BorderModule.class);
     private final NametagModule nametags = Apollo.getModuleManager().getModule(NametagModule.class);
@@ -130,9 +134,9 @@ public final class ApolloHook implements LunarHook, Listener {
     private List<Timer> timers(Player player) {
         List<Timer> out = new ArrayList<>();
         if (on("abilities")) out.addAll(plugin.abilities().timers(player));
-        if (on("refill")) out.add(new Timer("soup-refill", plugin.refill().left(player), new ItemStack(Material.MUSHROOM_SOUP)));
-        if (on("combat")) out.add(new Timer("soup-combat", plugin.combat().left(player), new ItemStack(Material.DIAMOND_SWORD)));
-        if (on("spawn")) out.add(new Timer("soup-spawn", plugin.spawn().warmupLeft(player), new ItemStack(Material.COMPASS)));
+        if (on("refill")) out.add(new Timer("soup-refill", plugin.refill().left(player), SOUP));
+        if (on("combat")) out.add(new Timer("soup-combat", plugin.combat().left(player), SWORD));
+        if (on("spawn")) out.add(new Timer("soup-spawn", plugin.spawn().warmupLeft(player), COMPASS));
         out.removeIf(t -> t.left <= 0);
         return out;
     }

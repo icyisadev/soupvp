@@ -94,7 +94,9 @@ public final class RefillManager implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onClick(PlayerInteractEvent event) {
-        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || !(event.getClickedBlock().getState() instanceof Sign)) return;
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        Material type = event.getClickedBlock().getType();
+        if (type != Material.SIGN_POST && type != Material.WALL_SIGN) return; // before getState(), which copies the block
         Sign sign = (Sign) event.getClickedBlock().getState();
         boolean refill = isRefill(sign);
         if (!refill) {

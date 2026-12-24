@@ -161,13 +161,12 @@ public final class SpawnManager implements Listener {
     }
 
     private void evaluate(Player player, Location at) {
-        if (isExempt(player)) return;
         State state = state(player);
         // Without a spawn claim there is no edge to walk over, so everyone just keeps the hotbar.
         boolean inSpawn = plugin.claims().spawns().isEmpty() ? state != State.FIGHT : plugin.claims().isSpawn(at);
         if (inSpawn) {
             if (state != State.SPAWN || !isItem(player.getInventory().getItem(slot("kit-selector")), "kit-selector")) toSpawn(player);
-        } else if (state != State.FIGHT) {
+        } else if (state != State.FIGHT && !isExempt(player)) {
             toFight(player);
         }
     }
@@ -228,13 +227,14 @@ public final class SpawnManager implements Listener {
     }
 
     private boolean isItem(ItemStack item, String key) {
-        if (Items.isEmpty(item) || !item.hasItemMeta() || !item.getItemMeta().hasDisplayName()) return false;
-        ConfigurationSection c = plugin.config().getConfigurationSection("spawn-items." + key);
-        Material type = key.equals("profile") ? Material.SKULL_ITEM : Material.matchMaterial(c.getString("material", "STONE"));
-        return item.getType() == type && item.getItemMeta().getDisplayName().equals(com.icy.soup.util.CC.t(c.getString("name")));
+        if (Items.isEmpty(item)) return false;
+        String path = "spawn-items." + key;
+        Material type = key.equals("profile") ? Material.SKULL_ITEM : Material.matchMaterial(plugin.config().getString(path + ".material", "STONE"));
+        return item.getType() == type && item.hasItemMeta() && item.getItemMeta().hasDisplayName() && item.getItemMeta().getDisplayName().equals(com.icy.soup.util.CC.t(plugin.config().getString(path + ".name")));
     }
 
     private String keyOf(ItemStack item) {
+        if (Items.isEmpty(item)) return null;
         for (String key : ITEMS) if (isItem(item, key)) return key;
         return null;
     }

@@ -13,6 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,6 +26,10 @@ public final class ClaimManager {
     private final Soup plugin;
     private final ConfigFile file;
     private final List<Claim> claims = new ArrayList<>();
+    /** The safezones among them. Made again after every change. */
+    private List<Claim> spawns;
+    private ItemStack wand;
+    private YamlConfiguration wandFrom;
     private final Map<String, Claim.Type> factions = new LinkedHashMap<>();
     private final Map<UUID, Location[]> selections = new HashMap<>();
     private final Map<UUID, List<Location>> pillars = new HashMap<>();
@@ -40,6 +45,7 @@ public final class ClaimManager {
         // built-in factions must not come back after /f forcedisband
         file.get().setDefaults(new YamlConfiguration());
         claims.clear();
+        spawns = null;
         factions.clear();
         ConfigurationSection root = file.get().getConfigurationSection("factions");
         if (root == null) {
@@ -118,6 +124,7 @@ public final class ClaimManager {
             if (f.getKey().equals(faction)) factions.put(newName, newType);
             else factions.put(f.getKey(), f.getValue());
         }
+        spawns = null;
         claims.replaceAll(c -> c.faction.equals(faction) ? new Claim(newName, newType, c.world, c.minX, c.minZ, c.maxX, c.maxZ) : c);
         save();
     }
@@ -130,6 +137,7 @@ public final class ClaimManager {
     /** Removes the faction and all of its land. */
     public void disband(String name) {
         factions.remove(name);
+        spawns = null;
         claims.removeIf(c -> c.faction.equals(name));
         save();
     }
@@ -152,11 +160,13 @@ public final class ClaimManager {
 
     public void add(Claim claim) {
         claims.add(claim);
+        spawns = null;
         save();
     }
 
     public void remove(Claim claim) {
         claims.remove(claim);
+        spawns = null;
         save();
     }
 
@@ -172,28 +182,43 @@ public final class ClaimManager {
     }
 
     public boolean isSpawn(Location loc) {
-        Claim c = at(loc);
-        return c != null && c.type == Claim.Type.SAFEZONE;
+        List<Claim> all = spawns();
+        for (int i = 0; i < all.size(); i++) if (all.get(i).contains(loc)) return true;
+        return false;
     }
 
     public List<Claim> spawns() {
-        List<Claim> out = new ArrayList<>();
-        for (Claim c : claims) if (c.type == Claim.Type.SAFEZONE) out.add(c);
-        return out;
+        if (spawns == null) {
+            List<Claim> out = new ArrayList<>();
+            for (Claim c : claims) if (c.type == Claim.Type.SAFEZONE) out.add(c);
+            spawns = Collections.unmodifiableList(out);
+        }
+        return spawns;
     }
 
     // ------------------------------------------------------------------ wand
 
     public ItemStack wand() {
+        return builtWand().clone();
+    }
+
+    private ItemStack builtWand() {
+        if (wandFrom != plugin.config()) {
+            wand = buildWand();
+            wandFrom = plugin.config();
+        }
+        return wand;
+    }
+
+    private ItemStack buildWand() {
         Material type = Material.matchMaterial(plugin.config().getString("claims.wand.material", "GOLD_HOE"));
         return Items.of(type == null ? Material.GOLD_HOE : type, 0, plugin.config().getString("claims.wand.name"),
                 plugin.config().getStringList("claims.wand.lore"));
     }
 
     public boolean isWand(ItemStack item) {
-        if (Items.isEmpty(item) || !item.hasItemMeta() || !item.getItemMeta().hasDisplayName()) return false;
-        ItemStack wand = wand();
-        return item.getType() == wand.getType() && item.getItemMeta().getDisplayName().equals(wand.getItemMeta().getDisplayName());
+        if (Items.isEmpty(item) || item.getType() != builtWand().getType()) return false;
+        return item.hasItemMeta() && item.getItemMeta().hasDisplayName() && item.getItemMeta().getDisplayName().equals(builtWand().getItemMeta().getDisplayName());
     }
 
     public void select(Player player, int index, Location loc) {

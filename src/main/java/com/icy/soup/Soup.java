@@ -82,8 +82,8 @@ public final class Soup extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        config = new ConfigFile(this, "config.yml");
-        messages = new ConfigFile(this, "messages.yml");
+        config = new ConfigFile(this, "config.yml", true);
+        messages = new ConfigFile(this, "messages.yml", true);
         database = new Database(this);
         boolean connected = database.connect();
         for (String line : BANNER) Bukkit.getConsoleSender().sendMessage(CC.t(line));

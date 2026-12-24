@@ -20,11 +20,18 @@ public final class ConfigFile {
     private final JavaPlugin plugin;
     private final String name;
     private final File file;
+    private final boolean cached;
     private YamlConfiguration yaml = new YamlConfiguration();
     private boolean broken;
 
     public ConfigFile(JavaPlugin plugin, String name) {
+        this(plugin, name, false);
+    }
+
+    /** cached: for files that are read all the time, see {@link CachedYaml} */
+    public ConfigFile(JavaPlugin plugin, String name, boolean cached) {
         this.plugin = plugin;
+        this.cached = cached;
         this.name = name;
         this.file = new File(plugin.getDataFolder(), name);
         reload();
@@ -32,7 +39,7 @@ public final class ConfigFile {
 
     /** @return false when the file has a YAML mistake; the previous values are kept in that case. */
     public boolean reload() {
-        YamlConfiguration loaded = new YamlConfiguration();
+        YamlConfiguration loaded = cached ? new CachedYaml() : new YamlConfiguration();
         boolean ok = true;
         try {
             if (!file.exists() && plugin.getResource(name) != null) plugin.saveResource(name, false);

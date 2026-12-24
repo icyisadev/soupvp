@@ -21,11 +21,15 @@ final class Board {
     private final Scoreboard scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
     private final String[] entries = new String[MAX_LINES];
     private final Team[] lines = new Team[MAX_LINES];
+    private final String[] texts = new String[MAX_LINES];
     private final Map<String, String> tags = new HashMap<>();
     private final Map<String, Integer> hearts = new HashMap<>();
     private Objective sidebar;
     private Objective health;
     private int shown;
+    /** Has everyone's name colour / health been filled in once? */
+    boolean hasNames;
+    boolean hasHearts;
 
     Board(Player player) {
         this.player = player;
@@ -58,9 +62,12 @@ final class Board {
                 lines[i] = scoreboard.registerNewTeam("soup_line_" + i);
                 add(lines[i], entries[i]);
             }
-            String[] split = split(text.get(i));
-            if (!split[0].equals(lines[i].getPrefix())) lines[i].setPrefix(split[0]);
-            if (!split[1].equals(lines[i].getSuffix())) lines[i].setSuffix(split[1]);
+            if (!text.get(i).equals(texts[i])) {
+                texts[i] = text.get(i);
+                String[] split = split(texts[i]);
+                if (!split[0].equals(lines[i].getPrefix())) lines[i].setPrefix(split[0]);
+                if (!split[1].equals(lines[i].getSuffix())) lines[i].setSuffix(split[1]);
+            }
             if (count != shown) sidebar.getScore(entries[i]).setScore(count - i);
         }
         for (int i = count; i < shown; i++) scoreboard.resetScores(entries[i]);

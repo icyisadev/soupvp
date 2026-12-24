@@ -3,6 +3,10 @@ package com.icy.soup.combat;
 import com.icy.soup.Soup;
 import com.icy.soup.data.PlayerData;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** Levels come from kills, and every level needs more kills than the one before; the star colour comes from levels.colors in config.yml. */
 public final class Levels {
@@ -57,8 +61,41 @@ public final class Levels {
         return color(level) + plugin.config().getString("levels.format", "%level%\u272b").replace("%level%", String.valueOf(level));
     }
 
+    private static final class Range {
+        final int from;
+        final int to;
+        final String color;
+
+        Range(int from, int to, String color) {
+            this.from = from;
+            this.to = to;
+            this.color = color;
+        }
+    }
+
+    /** levels.colors, read once per load of config.yml. Chat uses this from other threads. */
+    private static final class Colors {
+        final YamlConfiguration from;
+        final List<Range> ranges = new ArrayList<>();
+
+        Colors(YamlConfiguration from) {
+            this.from = from;
+        }
+    }
+
+    private volatile Colors colors;
+
     private String color(int level) {
-        ConfigurationSection c = plugin.config().getConfigurationSection("levels.colors");
+        YamlConfiguration config = plugin.config();
+        Colors current = colors;
+        if (current == null || current.from != config) colors = current = read(config);
+        for (Range r : current.ranges) if (level >= r.from && level <= r.to) return r.color;
+        return "&7";
+    }
+
+    private static Colors read(YamlConfiguration config) {
+        Colors out = new Colors(config);
+        ConfigurationSection c = config.getConfigurationSection("levels.colors");
         if (c != null) {
             for (String range : c.getKeys(false)) {
                 if (!c.isSet(range)) continue; // a built-in range the admin replaced
@@ -66,11 +103,11 @@ public final class Levels {
                 try {
                     int from = Integer.parseInt(p[0].trim());
                     int to = p.length > 1 ? Integer.parseInt(p[1].trim()) : from;
-                    if (level >= from && level <= to) return c.getString(range);
+                    out.ranges.add(new Range(from, to, c.getString(range)));
                 } catch (NumberFormatException ignored) {
                 }
             }
         }
-        return "&7";
+        return out;
     }
 }

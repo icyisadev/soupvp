@@ -25,11 +25,14 @@ public final class BoardManager implements Listener {
     private final Soup plugin;
     private final ConfigFile file;
     private final Map<UUID, Board> boards = new HashMap<>();
+    /** What every board already shows, so that only changes go around. */
+    private final Map<String, Integer> health = new HashMap<>();
+    private final Map<String, String> colors = new HashMap<>();
     private int ticks;
 
     public BoardManager(Soup plugin) {
         this.plugin = plugin;
-        this.file = new ConfigFile(plugin, "scoreboard.yml");
+        this.file = new ConfigFile(plugin, "scoreboard.yml", true);
         file.upgrade(2, y -> {
             List<String> lines = new ArrayList<>(y.getStringList("lines"));
             if (lines.contains("%primary%")) return;
@@ -52,6 +55,8 @@ public final class BoardManager implements Listener {
     public void stop() {
         for (Board b : boards.values()) b.player().setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard());
         boards.clear();
+        health.clear();
+        colors.clear();
     }
 
     private void tick() {
@@ -62,26 +67,44 @@ public final class BoardManager implements Listener {
         boolean hearts = y.getBoolean("nametags.hearts", true);
         String symbol = CC.t(y.getString("nametags.heart-symbol", "&c\u2764"));
         if (names && y.getBoolean("nametags.enabled", true)) {
-            Map<String, String> colors = new HashMap<>();
-            for (Player p : Bukkit.getOnlinePlayers()) colors.put(p.getName(), CC.t(FlareHook.rankColor(p)));
-            for (Board b : boards.values()) for (Map.Entry<String, String> e : colors.entrySet()) b.nametag(e.getKey(), e.getValue());
-        }
-        for (Board b : boards.values()) {
-            if (hearts) {
-                for (Player p : Bukkit.getOnlinePlayers()) b.hearts(p.getName(), (int) Math.ceil(p.getHealth()), symbol);
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                String color = CC.t(FlareHook.rankColor(p));
+                if (color.equals(colors.put(p.getName(), color))) continue;
+                for (Board b : boards.values()) if (b.hasNames) b.nametag(p.getName(), color);
             }
-            if (sidebar) render(b, y);
+            for (Board b : boards.values()) {
+                if (b.hasNames) continue;
+                b.hasNames = true;
+                for (Map.Entry<String, String> e : colors.entrySet()) b.nametag(e.getKey(), e.getValue());
+            }
+        }
+        if (hearts) {
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                int now = (int) Math.ceil(p.getHealth());
+                Integer before = health.put(p.getName(), now);
+                if (before != null && before == now) continue;
+                for (Board b : boards.values()) if (b.hasHearts) b.hearts(p.getName(), now, symbol);
+            }
+            for (Board b : boards.values()) {
+                if (b.hasHearts) continue;
+                b.hasHearts = true;
+                for (Map.Entry<String, Integer> e : health.entrySet()) b.hearts(e.getKey(), e.getValue(), symbol);
+            }
+        }
+        if (!sidebar) return;
+        boolean enabled = y.getBoolean("enabled", true);
+        String title = y.getString("title", "&b&lSoupPvP");
+        List<String> lines = y.getStringList("lines");
+        for (Board b : boards.values()) {
+            if (enabled) render(b, y, title, lines);
+            else b.hide();
         }
     }
 
-    private void render(Board board, YamlConfiguration y) {
+    private void render(Board board, YamlConfiguration y, String title, List<String> lines) {
         Player player = board.player();
-        if (!y.getBoolean("enabled", true)) {
-            board.hide();
-            return;
-        }
         List<String> out = new ArrayList<>();
-        for (String line : y.getStringList("lines")) {
+        for (String line : lines) {
             // these lines only exist while their timer runs
             if (line.contains("%combattag%")) {
                 long left = plugin.combat().left(player);
@@ -98,7 +121,7 @@ public final class BoardManager implements Listener {
                 out.add(CC.t(Placeholders.apply(plugin, player, line)));
             }
         }
-        board.sidebar(CC.t(Placeholders.apply(plugin, player, y.getString("title", "&b&lSoupPvP"))), out);
+        board.sidebar(CC.t(Placeholders.apply(plugin, player, title)), out);
     }
 
     @EventHandler(priority = EventPriority.LOW)
@@ -109,6 +132,8 @@ public final class BoardManager implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         boards.remove(event.getPlayer().getUniqueId());
+        health.remove(event.getPlayer().getName());
+        colors.remove(event.getPlayer().getName());
         for (Board b : boards.values()) b.forget(event.getPlayer().getName());
     }
 }

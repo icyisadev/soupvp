@@ -36,6 +36,9 @@ public final class BorderManager implements Listener {
 
     private final Soup plugin;
     private final Map<UUID, Set<Vector>> shown = new HashMap<>();
+    /** Where the glass was last worked out: it stays the same until they step onto another block. */
+    private final Map<UUID, Location> drawnAt = new HashMap<>();
+    private int runs;
 
     public BorderManager(Soup plugin) {
         this.plugin = plugin;
@@ -49,22 +52,38 @@ public final class BorderManager implements Listener {
     /** Is spawn closed to this player right now? */
     public boolean isBlocked(Player player) {
         if (!plugin.config().getBoolean("spawn-border.enabled", true)) return false;
-        if (plugin.spawn().isExempt(player) || plugin.spawn().state(player) != SpawnManager.State.FIGHT) return false;
-        return !plugin.config().getBoolean("spawn-border.only-in-combat", false) || plugin.combat().isTagged(player);
+        if (plugin.spawn().state(player) != SpawnManager.State.FIGHT) return false;
+        if (plugin.config().getBoolean("spawn-border.only-in-combat", false) && !plugin.combat().isTagged(player)) return false;
+        return !plugin.spawn().isExempt(player); // asks Flare and Bolt, so it goes last
     }
 
     private void tick() {
         List<Claim> spawns = plugin.claims().spawns();
+        int radius = Math.max(2, plugin.config().getInt("spawn-border.glass.radius", 7));
+        int height = Math.max(1, plugin.config().getInt("spawn-border.glass.height", 4));
+        if (++runs % 5 == 0) drawnAt.clear(); // blocks or claims next to them may have changed
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (spawns.isEmpty() || !isBlocked(player) || plugin.lunar().showsBorder(player)) clear(player);
-            else update(player, spawns);
+            Location loc = player.getLocation();
+            if (!isNear(loc, spawns, radius) || !isBlocked(player) || plugin.lunar().showsBorder(player)) {
+                clear(player);
+                continue;
+            }
+            Location last = drawnAt.get(player.getUniqueId());
+            if (last != null && last.getBlockX() == loc.getBlockX() && last.getBlockY() == loc.getBlockY()
+                    && last.getBlockZ() == loc.getBlockZ() && last.getWorld() == loc.getWorld()) continue;
+            drawnAt.put(player.getUniqueId(), loc);
+            update(player, loc, spawns, radius, height);
         }
     }
 
-    private void update(Player player, List<Claim> spawns) {
-        int radius = Math.max(2, plugin.config().getInt("spawn-border.glass.radius", 7));
-        int height = Math.max(1, plugin.config().getInt("spawn-border.glass.height", 4));
-        Location loc = player.getLocation();
+    private static boolean isNear(Location loc, List<Claim> spawns, int radius) {
+        int x = loc.getBlockX();
+        int z = loc.getBlockZ();
+        for (Claim c : spawns) if (c.overlaps(loc.getWorld().getName(), x - radius, z - radius, x + radius, z + radius)) return true;
+        return false;
+    }
+
+    private void update(Player player, Location loc, List<Claim> spawns, int radius, int height) {
         World world = loc.getWorld();
         int px = loc.getBlockX();
         int py = loc.getBlockY();
@@ -109,6 +128,7 @@ public final class BorderManager implements Listener {
     }
 
     private void clear(Player player) {
+        drawnAt.remove(player.getUniqueId());
         Set<Vector> blocks = shown.remove(player.getUniqueId());
         if (blocks != null) for (Vector v : blocks) restore(player, v);
     }
@@ -164,11 +184,13 @@ public final class BorderManager implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        drawnAt.remove(event.getPlayer().getUniqueId());
         shown.remove(event.getPlayer().getUniqueId());
     }
 
     @EventHandler
     public void onWorld(PlayerChangedWorldEvent event) {
+        drawnAt.remove(event.getPlayer().getUniqueId());
         shown.remove(event.getPlayer().getUniqueId());
     }
 }

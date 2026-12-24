@@ -5,7 +5,6 @@ import org.bukkit.command.CommandSender;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /** Colours and number / time formatting. */
 public final class CC {
@@ -33,13 +32,18 @@ public final class CC {
 
     /** 12500 -> "12,500" */
     public static String number(long n) {
-        return String.format(Locale.US, "%,d", n);
+        String s = Long.toString(n);
+        int first = n < 0 ? 1 : 0;
+        if (s.length() - first <= 3) return s;
+        StringBuilder sb = new StringBuilder(s);
+        for (int i = s.length() - 3; i > first; i -= 3) sb.insert(i, ',');
+        return sb.toString();
     }
 
     /** Seconds left, rounded up, as 00:15. */
     public static String clock(long millis) {
         long s = Math.max(0, (millis + 999) / 1000);
-        return String.format("%02d:%02d", s / 60, s % 60);
+        return (s < 600 ? "0" : "") + s / 60 + (s % 60 < 10 ? ":0" : ":") + s % 60;
     }
 
     /** Seconds left, rounded up, as 45s or 1m 5s. */
