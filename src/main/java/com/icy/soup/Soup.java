@@ -7,6 +7,7 @@ import com.icy.soup.bounty.BountyManager;
 import com.icy.soup.claim.BorderManager;
 import com.icy.soup.claim.ClaimListener;
 import com.icy.soup.claim.ClaimManager;
+import com.icy.soup.claim.FactionEditor;
 import com.icy.soup.claim.FactionMap;
 import com.icy.soup.combat.CombatManager;
 import com.icy.soup.combat.Levels;
@@ -63,6 +64,7 @@ public final class Soup extends JavaPlugin {
     private ClaimManager claims;
     private BorderManager border;
     private FactionMap factionMap;
+    private FactionEditor factionEditor;
     private SpawnManager spawn;
     private KitManager kits;
     private PerkManager perks;
@@ -101,9 +103,10 @@ public final class Soup extends JavaPlugin {
         profiles = new ProfileManager(this);
         border = new BorderManager(this);
         factionMap = new FactionMap(this);
+        factionEditor = new FactionEditor(this);
         bounties.load();
 
-        for (Listener l : new Listener[]{data, spawn, perks, combat, boards, tab, profiles, border, factionMap, new ClaimListener(this),
+        for (Listener l : new Listener[]{data, spawn, perks, combat, boards, tab, profiles, border, factionMap, factionEditor, new ClaimListener(this),
                 new RefillManager(this), new ChatListener(this), new MenuListener(this)}) {
             Bukkit.getPluginManager().registerEvents(l, this);
         }
@@ -280,6 +283,10 @@ public final class Soup extends JavaPlugin {
 
     public FactionMap factionMap() {
         return factionMap;
+    }
+
+    public FactionEditor factionEditor() {
+        return factionEditor;
     }
 
     public SpawnManager spawn() {

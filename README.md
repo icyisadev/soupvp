@@ -26,6 +26,7 @@ To build inside a claim you need creative mode and `soup.claim.bypass`.
 | `/bounty`, `/bounty add <player> <amount>` | | Bounty List, or add one with credits |
 | `/setspawn` | `soup.setspawn` (op) | |
 | `/f show <faction>`, `/f list`, `/f map` | | Look at claimed land |
+| `/f editor` | `soup.claim` (op) | Menu for everything below: create, rename, type, land, disband |
 | `/f wand`, `/f createsystem <name> <SAFEZONE / WARZONE>`, `/f claimfor <faction>`, `/f unclaim`, `/f forcedisband <faction>` | `soup.claim` (op) | Edit land, same as in Mage. Also `/faction` `/t` `/team` `/fac` |
 | `/claim wand / spawn / warzone / remove / list` | `soup.claim` (op) | `remove` removes the claim you stand in |
 | `/soup reload` | `soup.admin` (op) | |

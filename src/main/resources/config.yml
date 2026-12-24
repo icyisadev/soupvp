@@ -29,6 +29,8 @@ soup:
   heal: 7
   # Dead players drop their leftover soups (never their kit)
   drop-on-death: true
+  # A dropped bowl is gone right away, it never lands on the floor
+  delete-dropped-bowls: true
 
 disable-hunger: true
 kits-never-break: true
@@ -153,8 +155,8 @@ profile:
   panel: true
   title: "PLAYER"
   title-accent: "STATS"
-  # Walking this many blocks away closes it
-  close-distance: 8
+  # Walking this many blocks from where it was opened removes it
+  close-after-walking: 2.5
   # Map colours are limited, the nearest one is used
   colors:
     header: "#284351"

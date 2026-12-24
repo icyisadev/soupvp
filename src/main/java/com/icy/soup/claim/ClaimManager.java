@@ -106,6 +106,22 @@ public final class ClaimManager {
         return null;
     }
 
+    public static boolean isValidName(String name) {
+        return name.matches("[A-Za-z0-9_]{1,16}");
+    }
+
+    /** New name and / or type; the land and the position in the list stay. */
+    public void change(String faction, String newName, Claim.Type newType) {
+        Map<String, Claim.Type> old = new LinkedHashMap<>(factions);
+        factions.clear();
+        for (Map.Entry<String, Claim.Type> f : old.entrySet()) {
+            if (f.getKey().equals(faction)) factions.put(newName, newType);
+            else factions.put(f.getKey(), f.getValue());
+        }
+        claims.replaceAll(c -> c.faction.equals(faction) ? new Claim(newName, newType, c.world, c.minX, c.minZ, c.maxX, c.maxZ) : c);
+        save();
+    }
+
     public void create(String name, Claim.Type type) {
         factions.put(name, type);
         save();

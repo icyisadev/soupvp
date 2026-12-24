@@ -177,6 +177,7 @@ public final class SpawnManager implements Listener {
         if (isExempt(player)) return;
         states.put(player.getUniqueId(), State.SPAWN);
         safeLanding.remove(player.getUniqueId());
+        boolean wand = hasWand(player);
         player.getInventory().clear();
         player.getInventory().setArmorContents(new ItemStack[4]);
         for (PotionEffect e : player.getActivePotionEffects()) player.removePotionEffect(e.getType());
@@ -186,6 +187,7 @@ public final class SpawnManager implements Listener {
         player.setFireTicks(0);
         player.setFallDistance(0f);
         for (String key : ITEMS) player.getInventory().setItem(slot(key), item(key, player));
+        if (wand) returnWand(player);
         player.updateInventory();
     }
 
@@ -196,7 +198,19 @@ public final class SpawnManager implements Listener {
         if (plugin.config().getBoolean("spawn.no-fall-damage-when-leaving", true)) {
             safeLanding.put(player.getUniqueId(), System.currentTimeMillis() + 10_000L);
         }
+        boolean wand = hasWand(player);
         plugin.kits().equip(player);
+        if (wand) returnWand(player);
+    }
+
+    /** Admins claiming in survival keep their wand when the inventory is swapped. */
+    private boolean hasWand(Player player) {
+        for (ItemStack item : player.getInventory().getContents()) if (plugin.claims().isWand(item)) return true;
+        return false;
+    }
+
+    private void returnWand(Player player) {
+        player.getInventory().setItem(8, plugin.claims().wand());
     }
 
     // ------------------------------------------------------------------ hotbar items

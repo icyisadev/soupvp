@@ -7,8 +7,8 @@ import io.netty.channel.ChannelHandlerContext;
 import org.bukkit.entity.Player;
 
 import java.lang.reflect.Field;
+import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Right-clicks on the panel's fake item frames. The server doesn't know those entities, so the
@@ -22,8 +22,6 @@ final class ClickReader {
     private final Class<?> useEntity;
     private final Field networkManager;
     private final Field channel;
-    /** Entity ids of every open panel. */
-    final Set<Integer> ids = ConcurrentHashMap.newKeySet();
 
     ClickReader() throws Exception {
         useEntity = Nms.type("PacketPlayInUseEntity");
@@ -37,12 +35,16 @@ final class ClickReader {
         return connection == null ? null : (Channel) channel.get(networkManager.get(connection));
     }
 
-    void attach(Player player, Runnable onClick) throws Exception {
+    /** Only clicks from this player on their own frames count. */
+    void attach(Player player, int[] frames, Runnable onClick) throws Exception {
         Channel c = channel(player);
         if (c == null) return;
+        Set<Integer> ids = new HashSet<>();
+        for (int id : frames) ids.add(id);
         c.eventLoop().execute(() -> {
-            if (c.pipeline().get(NAME) == null && c.pipeline().get("packet_handler") != null) {
-                c.pipeline().addBefore("packet_handler", NAME, new Handler(onClick));
+            if (c.pipeline().get(NAME) != null) c.pipeline().remove(NAME);
+            if (c.pipeline().get("packet_handler") != null) {
+                c.pipeline().addBefore("packet_handler", NAME, new Handler(ids, onClick));
             }
         });
     }
@@ -60,9 +62,11 @@ final class ClickReader {
     }
 
     private final class Handler extends ChannelDuplexHandler {
+        private final Set<Integer> ids;
         private final Runnable onClick;
 
-        Handler(Runnable onClick) {
+        Handler(Set<Integer> ids, Runnable onClick) {
+            this.ids = ids;
             this.onClick = onClick;
         }
 

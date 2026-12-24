@@ -45,7 +45,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * "Your Profile": a clickable panel of maps floating in front of the player, only visible to them.
+ * "Your Profile": a clickable panel of maps floating in front of the player. It is only packets to
+ * that one player: nothing exists on the server, so nobody else can see, click or walk into it.
  * 1.7 clients, and servers without the 1.8 packets, get the same information in a chest menu.
  */
 public final class ProfileManager implements Listener {
@@ -53,6 +54,7 @@ public final class ProfileManager implements Listener {
     private static final Pattern SKIN = Pattern.compile("\"SKIN\"\\s*:\\s*\\{[^}]*?\"url\"\\s*:\\s*\"(https?://textures\\.minecraft\\.net/[^\"]+)\"");
 
     private static final class Panel {
+        Location openedFrom;  // where the player stood
         Location corner;      // viewer's top-left frame block
         Vector right;         // one block to the viewer's right
         Vector toWall;        // from the frames towards the glowstone
@@ -129,15 +131,15 @@ public final class ProfileManager implements Listener {
             return;
         }
         panel.tabs = tabs(player);
+        panel.openedFrom = player.getLocation();
         panels.put(player.getUniqueId(), panel);
-        for (int id : panel.frames) clicks.ids.add(id);
         String skin = skinUrl(player);
         renderThread.execute(() -> {
             panel.face = face(skin);
             draw(player, panel, panel.open, panel.hover, true);
         });
         try {
-            clicks.attach(player, () -> Bukkit.getScheduler().runTask(plugin, () -> click(player)));
+            clicks.attach(player, panel.frames, () -> Bukkit.getScheduler().runTask(plugin, () -> click(player)));
         } catch (Exception e) {
             plugin.getLogger().log(Level.WARNING, "Profile panel: right-clicks are off for " + player.getName(), e);
         }
@@ -269,9 +271,9 @@ public final class ProfileManager implements Listener {
                 forget(uuid);
                 continue;
             }
-            double max = Math.max(4, plugin.config().getDouble("profile.close-distance", 8));
+            double max = Math.max(0.5, plugin.config().getDouble("profile.close-after-walking", 2.5));
             if (player.isDead() || !player.getWorld().equals(panel.corner.getWorld())
-                    || player.getLocation().distanceSquared(tile(panel, 7)) > max * max) {
+                    || player.getLocation().distanceSquared(panel.openedFrom) > max * max) {
                 close(player);
                 continue;
             }
@@ -365,7 +367,6 @@ public final class ProfileManager implements Listener {
         Panel panel = panels.remove(uuid);
         if (panel == null) return;
         panel.closed = true;
-        for (int id : panel.frames) clicks.ids.remove(id);
     }
 
     @EventHandler

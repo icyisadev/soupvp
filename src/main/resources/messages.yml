@@ -62,7 +62,7 @@ Faction-Help: |-
   &e/f show <faction> &7- Faction info
   &e/f list &7| &e/f map
 Faction-Help-Admin: |-
-  &c&lAdmin: &e/f wand &7| &e/f createsystem <name> <SAFEZONE|WARZONE>
+  &c&lAdmin: &e/f editor &7| &e/f wand &7| &e/f createsystem <name> <SAFEZONE|WARZONE>
   &e/f claimfor <faction> &7| &e/f unclaim &7| &e/f forcedisband <faction>
 Faction-Usage: "&cUsage: &f%usage%"
 Faction-Unknown-Subcommand: "&cUnknown subcommand. Type &f/f help&c."
@@ -71,6 +71,11 @@ Faction-Name-Invalid: "&cThat faction name is not allowed."
 Faction-Name-Taken: "&cThe name '&f%name%&c' is already taken."
 Faction-Created: "&aCreated system faction &f%faction% &a(%type%). Claim land with &f/f claimfor %faction%&a."
 Faction-Disbanded: "&eFaction &9%faction% &ehas been &cdisbanded &eby &f%player%&e."
+Faction-Updated: "&aUpdated &f%faction%&a."
+Faction-Type-Name: "&eType the faction's name in chat, or &fcancel&e."
+Faction-Name-Cancelled: "&cCancelled."
+Faction-Select-First: "&eClick two corners with the wand, then use &f/f editor &eagain to claim it for &f%faction%&e."
+Faction-Teleported: "&eTeleported to the claim of %faction%&e."
 Faction-Wand: "&aYou received the claiming wand."
 Faction-Claimed: "&aClaimed &f%blocks% &ablocks for &f%faction%&a."
 Faction-Show: "%faction% &7(%type%) &8| &7Claims: &f%claims%"

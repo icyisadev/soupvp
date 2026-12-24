@@ -7,6 +7,7 @@ import com.icy.soup.util.CC;
 import com.icy.soup.util.Items;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -14,8 +15,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
+import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
@@ -110,6 +113,22 @@ public final class CombatManager implements Listener {
         player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + heal));
         player.setItemInHand(new ItemStack(Material.BOWL));
         player.updateInventory();
+    }
+
+    /** Bowls vanish out of the hand. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onDropBowl(PlayerDropItemEvent event) {
+        if (isUnwanted(event.getItemDrop())) event.getItemDrop().remove();
+    }
+
+    /** The dropped item is spawned after the event above, so stop that too: nobody sees it even for a tick. */
+    @EventHandler(ignoreCancelled = true)
+    public void onSpawnBowl(ItemSpawnEvent event) {
+        if (isUnwanted(event.getEntity())) event.setCancelled(true);
+    }
+
+    private boolean isUnwanted(Item item) {
+        return item.getItemStack().getType() == Material.BOWL && plugin.config().getBoolean("soup.delete-dropped-bowls", true);
     }
 
     @EventHandler(ignoreCancelled = true)

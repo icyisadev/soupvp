@@ -18,7 +18,7 @@ import java.util.Map;
 public final class FactionCommand implements TabExecutor {
 
     private static final List<String> SUBS = Arrays.asList("help", "show", "list", "map");
-    private static final List<String> ADMIN_SUBS = Arrays.asList("wand", "createsystem", "claimfor", "unclaim", "forcedisband");
+    private static final List<String> ADMIN_SUBS = Arrays.asList("editor", "wand", "createsystem", "claimfor", "unclaim", "forcedisband");
     private static final String CREATE_USAGE = "/f createsystem <name> <SAFEZONE|WARZONE>";
 
     private final Soup plugin;
@@ -38,7 +38,7 @@ public final class FactionCommand implements TabExecutor {
             plugin.send(sender, "No-Permission");
             return true;
         }
-        boolean needsPlayer = Arrays.asList("map", "wand", "claimfor", "unclaim").contains(sub);
+        boolean needsPlayer = Arrays.asList("editor", "map", "wand", "claimfor", "unclaim").contains(sub);
         if (needsPlayer && !(sender instanceof Player)) {
             plugin.send(sender, "Players-Only");
             return true;
@@ -51,6 +51,7 @@ public final class FactionCommand implements TabExecutor {
             case "show": case "who": case "info": case "i": show(sender, args); break;
             case "list": list(sender); break;
             case "map": plugin.factionMap().toggle((Player) sender); break;
+            case "editor": plugin.factionEditor().open((Player) sender, 0); break;
             case "wand":
                 ((Player) sender).getInventory().addItem(claims().wand());
                 plugin.send(sender, "Faction-Wand");
@@ -95,7 +96,7 @@ public final class FactionCommand implements TabExecutor {
         Claim.Type type = args.length < 3 ? null : ClaimManager.type(args[2]);
         if (type == null) {
             plugin.send(sender, "Faction-Usage", "%usage%", CREATE_USAGE);
-        } else if (!args[1].matches("[A-Za-z0-9_]{1,16}")) {
+        } else if (!ClaimManager.isValidName(args[1])) {
             plugin.send(sender, "Faction-Name-Invalid");
         } else if (claims().find(args[1]) != null) {
             plugin.send(sender, "Faction-Name-Taken", "%name%", args[1]);
