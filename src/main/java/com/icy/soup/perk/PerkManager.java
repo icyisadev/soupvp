@@ -2,6 +2,7 @@ package com.icy.soup.perk;
 
 import com.icy.soup.Soup;
 import com.icy.soup.data.PlayerData;
+import com.icy.soup.lunar.Timer;
 import com.icy.soup.menu.Menu;
 import com.icy.soup.spawn.SpawnManager;
 import com.icy.soup.util.CC;
@@ -16,12 +17,17 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.UUID;
 
 /** perks.yml: bought once with credits, then turned on and off in the Perks menu. */
 public final class PerkManager implements Listener {
@@ -32,6 +38,8 @@ public final class PerkManager implements Listener {
 
     private final Soup plugin;
     private final ConfigFile file;
+    /** player -> perk -> when its effect runs out */
+    private final Map<UUID, Map<String, Long>> running = new HashMap<>();
 
     public PerkManager(Soup plugin) {
         this.plugin = plugin;
@@ -136,13 +144,13 @@ public final class PerkManager implements Listener {
             killer.setHealth(Math.min(killer.getMaxHealth(), killer.getHealth() + perk("vampire").getDouble("value", 8)));
         }
         if (has(killer, "rush")) {
-            plugin.abilities().effect(killer, PotionEffectType.SPEED, perk("rush").getInt("value", 8) * 20, 1);
+            timed(killer, "rush", PotionEffectType.SPEED, perk("rush").getInt("value", 8), 1);
         }
         if (has(killer, "rage")) {
-            plugin.abilities().effect(killer, PotionEffectType.INCREASE_DAMAGE, perk("rage").getInt("value", 4) * 20, 0);
+            timed(killer, "rage", PotionEffectType.INCREASE_DAMAGE, perk("rage").getInt("value", 4), 0);
         }
         if (has(killer, "regeneration")) {
-            plugin.abilities().effect(killer, PotionEffectType.REGENERATION, perk("regeneration").getInt("value", 5) * 20, 1);
+            timed(killer, "regeneration", PotionEffectType.REGENERATION, perk("regeneration").getInt("value", 5), 1);
         }
         if (has(killer, "scavenger")) {
             // full bowls first, then empty slots
@@ -156,6 +164,40 @@ public final class PerkManager implements Listener {
             }
             killer.updateInventory();
         }
+    }
+
+    private void timed(Player player, String id, PotionEffectType type, int seconds, int amplifier) {
+        if (!plugin.abilities().effect(player, type, seconds * 20, amplifier)) return;
+        running.computeIfAbsent(player.getUniqueId(), u -> new HashMap<>()).put(id, System.currentTimeMillis() + seconds * 1000L);
+    }
+
+    /** Perk effects that are running, for Lunar Client. */
+    public List<Timer> timers(Player player) {
+        List<Timer> out = new ArrayList<>();
+        Map<String, Long> map = running.get(player.getUniqueId());
+        if (map == null) return out;
+        long now = System.currentTimeMillis();
+        map.values().removeIf(until -> until <= now);
+        for (Map.Entry<String, Long> e : map.entrySet()) {
+            ConfigurationSection c = perk(e.getKey());
+            Material icon = c == null ? null : Material.matchMaterial(c.getString("icon", "PAPER"));
+            out.add(new Timer("soup-perk-" + e.getKey(), e.getValue() - now, new ItemStack(icon == null ? Material.PAPER : icon)));
+        }
+        return out;
+    }
+
+    public void clearTimers(Player player) {
+        running.remove(player.getUniqueId());
+    }
+
+    @EventHandler
+    public void onDeath(PlayerDeathEvent event) {
+        clearTimers(event.getEntity());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        clearTimers(event.getPlayer());
     }
 
     /** Sore Loser: a random message in chat, sent like the player typed it so mutes still count. */

@@ -19,6 +19,7 @@ import com.icy.soup.data.Database;
 import com.icy.soup.data.PlayerData;
 import com.icy.soup.hook.FlareHook;
 import com.icy.soup.kit.KitManager;
+import com.icy.soup.lunar.DirectHook;
 import com.icy.soup.lunar.LunarHook;
 import com.icy.soup.menu.MenuListener;
 import com.icy.soup.perk.PerkManager;
@@ -123,7 +124,7 @@ public final class Soup extends JavaPlugin {
         tab.start();
         profiles.start();
         border.start();
-        hookApollo();
+        hookLunar();
 
         Commands commands = new Commands(this);
         for (String name : getDescription().getCommands().keySet()) {
@@ -159,19 +160,22 @@ public final class Soup extends JavaPlugin {
         if (database != null) database.close();
     }
 
-    private void hookApollo() {
-        if (!Bukkit.getPluginManager().isPluginEnabled("Apollo-Bukkit")) {
-            getLogger().info("Apollo-Bukkit not found: Lunar players get the red glass like everyone else.");
-            return;
+    private void hookLunar() {
+        if (Bukkit.getPluginManager().isPluginEnabled("Apollo-Bukkit")) {
+            try {
+                // by name, so its classes are only needed when Apollo-Bukkit is there
+                LunarHook hook = (LunarHook) Class.forName("com.icy.soup.lunar.ApolloHook").getConstructor(Soup.class).newInstance(this);
+                hook.start();
+                lunar = hook;
+                getLogger().info("Lunar Client support is on, through Apollo-Bukkit.");
+                return;
+            } catch (Throwable t) {
+                getLogger().log(Level.WARNING, "Could not hook into Apollo-Bukkit, talking to Lunar Client directly instead.", t);
+            }
         }
-        try {
-            LunarHook hook = (LunarHook) Class.forName("com.icy.soup.lunar.ApolloHook").getConstructor(Soup.class).newInstance(this);
-            hook.start();
-            lunar = hook;
-            getLogger().info("Hooked into Apollo (Lunar Client).");
-        } catch (Throwable t) {
-            getLogger().log(Level.WARNING, "Could not hook into Apollo, Lunar features are off.", t);
-        }
+        lunar = new DirectHook(this);
+        lunar.start();
+        getLogger().info("Lunar Client support is on.");
     }
 
     /**

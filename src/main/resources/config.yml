@@ -60,7 +60,9 @@ spawn-border:
     radius: 7
     height: 4
 
+# Works by itself, no other plugin needed (Apollo-Bukkit is used if it is installed).
 lunar:
+  # Red barrier around spawn instead of the red glass
   border:
     enabled: true
     color: "#FF5555"
@@ -71,9 +73,12 @@ lunar:
   cooldowns:
     enabled: true
     abilities: true
+    # Rush, Rage and Regeneration after a kill
+    perks: true
     refill: true
     combat: true
     spawn: true
+  # Only with Apollo-Bukkit; without it, Flare's own Lunar nametags are used
   nametags:
     enabled: true
     # Bottom line first. Placeholders: %rank_color% %player_name% %health%

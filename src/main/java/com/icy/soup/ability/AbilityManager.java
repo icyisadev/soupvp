@@ -105,6 +105,7 @@ public final class AbilityManager implements Listener {
 
     /** Called with the kit when it is put on, and with null back in spawn. */
     public void setKit(Player player, Kit kit) {
+        plugin.perks().clearTimers(player); // their effects are gone too
         if (kit == null) fighters.remove(player.getUniqueId());
         else fighters.put(player.getUniqueId(), new Fighter(kit));
     }
@@ -179,15 +180,15 @@ public final class AbilityManager implements Listener {
         return out;
     }
 
-    /** A potion effect on top of the kit's own ones, which come back when it runs out. */
-    public void effect(Player player, PotionEffectType type, int ticks, int amplifier) {
+    /** A potion effect on top of the kit's own ones, which come back when it runs out. False if they have a better one. */
+    public boolean effect(Player player, PotionEffectType type, int ticks, int amplifier) {
         for (PotionEffect e : player.getActivePotionEffects()) {
             if (!e.getType().equals(type)) continue;
-            if (e.getAmplifier() > amplifier || (e.getAmplifier() == amplifier && e.getDuration() >= ticks)) return;
+            if (e.getAmplifier() > amplifier || (e.getAmplifier() == amplifier && e.getDuration() >= ticks)) return false;
         }
         player.addPotionEffect(new PotionEffect(type, ticks, amplifier), true);
         Fighter f = fighters.get(player.getUniqueId());
-        if (f == null) return;
+        if (f == null) return true;
         for (PotionEffect own : f.kit.effects) {
             if (!own.getType().equals(type)) continue;
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -196,6 +197,7 @@ public final class AbilityManager implements Listener {
                 }
             }, ticks + 2L);
         }
+        return true;
     }
 
     private void hurt(Player victim, double damage, Player by) {
